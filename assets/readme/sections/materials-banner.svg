@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="160" viewBox="0 0 1200 160" role="img" aria-labelledby="title desc">
+<title id="title">四种材质</title><desc id="desc">LiquidSlide README 的第 02 节标题横幅。</desc>
+<defs><linearGradient id="paper" x2="1" y2=".15"><stop stop-color="#f9fbff"/><stop offset="1" stop-color="#f1f0ff"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#cbd3fc" stroke-opacity=".36" stroke-width="1"/></pattern></defs>
+<rect x="1" y="1" width="1198" height="158" rx="25" fill="url(#paper)" stroke="#e1e7fb" stroke-width="2"/>
+<path d="M780 1h305v158H780z" fill="url(#grid)"/>
+<rect x="55" y="27" width="36" height="3" rx="1.5" fill="#526cf0"/>
+<text x="104" y="35" fill="#4a5a9a" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="19" font-weight="700" letter-spacing="2">FOUR MATERIALS / ONE SHAPE</text>
+<text x="55" y="111" fill="#152b85" font-family="Segoe UI,Microsoft YaHei,PingFang SC,sans-serif" font-size="48" font-weight="700">四种材质</text>
+<text x="1162" y="118" fill="#cad2ee" font-family="Segoe UI,sans-serif" font-size="76" font-weight="800" text-anchor="end">02</text>
+<g transform="translate(-105 0)">
+<rect x="974" y="52" width="37" height="57" rx="10" fill="#c5d4ff" fill-opacity=".85" stroke="#7a92e7"/><rect x="1017" y="52" width="37" height="57" rx="10" fill="#ffffff" fill-opacity=".9" stroke="#8f97da"/><rect x="1060" y="52" width="37" height="57" rx="10" fill="#52588a" fill-opacity=".7" stroke="#414f9d"/><rect x="1103" y="52" width="37" height="57" rx="10" fill="#bcb6e9" fill-opacity=".72" stroke="#8e84ca"/>
+</g>
+</svg>

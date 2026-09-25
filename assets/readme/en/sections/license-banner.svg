@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="160" viewBox="0 0 1200 160" role="img" aria-labelledby="title desc">
+<title id="title">Open source and credits</title><desc id="desc">Section 06 of the LiquidSlide README.</desc>
+<defs><linearGradient id="paper" x2="1" y2=".15"><stop stop-color="#f9fbff"/><stop offset="1" stop-color="#f1f0ff"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#cbd3fc" stroke-opacity=".36" stroke-width="1"/></pattern></defs>
+<rect x="1" y="1" width="1198" height="158" rx="25" fill="url(#paper)" stroke="#e1e7fb" stroke-width="2"/>
+<path d="M780 1h305v158H780z" fill="url(#grid)"/>
+<rect x="55" y="27" width="36" height="3" rx="1.5" fill="#526cf0"/>
+<text x="104" y="35" fill="#4a5a9a" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="19" font-weight="700" letter-spacing="2">OPEN SOURCE / CREDITS</text>
+<text x="55" y="111" fill="#152b85" font-family="Segoe UI,Microsoft YaHei,PingFang SC,sans-serif" font-size="48" font-weight="700">Open source and credits</text>
+<text x="1162" y="118" fill="#cad2ee" font-family="Segoe UI,sans-serif" font-size="76" font-weight="800" text-anchor="end">06</text>
+<g transform="translate(-105 0)">
+<circle cx="1054" cy="84" r="37" fill="#ffffff" fill-opacity=".55" stroke="#9daafa" stroke-width="2"/><path d="M1029 84c17-20 35-24 51-10m-51 10c15 19 34 23 51 10" fill="none" stroke="#586fe3" stroke-width="3.5" stroke-linecap="round"/><circle cx="1092" cy="53" r="8" fill="#a6a0ee" fill-opacity=".7"/>
+</g>
+</svg>

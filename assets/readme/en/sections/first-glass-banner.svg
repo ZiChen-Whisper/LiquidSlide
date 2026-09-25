@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="160" viewBox="0 0 1200 160" role="img" aria-labelledby="title desc">
+<title id="title">Make your first glass shape</title><desc id="desc">Section 03 of the LiquidSlide README.</desc>
+<defs><linearGradient id="paper" x2="1" y2=".15"><stop stop-color="#f9fbff"/><stop offset="1" stop-color="#f1f0ff"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#cbd3fc" stroke-opacity=".36" stroke-width="1"/></pattern></defs>
+<rect x="1" y="1" width="1198" height="158" rx="25" fill="url(#paper)" stroke="#e1e7fb" stroke-width="2"/>
+<path d="M780 1h305v158H780z" fill="url(#grid)"/>
+<rect x="55" y="27" width="36" height="3" rx="1.5" fill="#526cf0"/>
+<text x="104" y="35" fill="#4a5a9a" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="19" font-weight="700" letter-spacing="2">GET STARTED / THREE STEPS</text>
+<text x="55" y="111" fill="#152b85" font-family="Segoe UI,Microsoft YaHei,PingFang SC,sans-serif" font-size="48" font-weight="700">Make your first glass shape</text>
+<text x="1162" y="118" fill="#cad2ee" font-family="Segoe UI,sans-serif" font-size="76" font-weight="800" text-anchor="end">03</text>
+<g transform="translate(-105 0)">
+<path d="M958 84h180" stroke="#aab7f5" stroke-width="2"/><circle cx="975" cy="84" r="20" fill="#ffffff" stroke="#6174db" stroke-width="2"/><circle cx="1048" cy="84" r="20" fill="#e9eaff" stroke="#6174db" stroke-width="2"/><circle cx="1121" cy="84" r="20" fill="#bcbafa" fill-opacity=".75" stroke="#6174db" stroke-width="2"/><path d="m969 84 5 5 9-11m59 7 5 5 9-11m59 7 5 5 9-11" fill="none" stroke="#344ac4" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

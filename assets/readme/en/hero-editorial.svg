@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-labelledby="title desc">
+  <title id="title">LiquidSlide — turn shapes into refractive glass</title>
+  <desc id="desc">LiquidSlide visual identity for a PowerPoint glass add-in. The original flowing project mark sits on the right; a real PowerPoint screenshot follows below.</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2=".15"><stop stop-color="#f8f9ff"/><stop offset="1" stop-color="#eeeefe"/></linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3656e9"/><stop offset=".5" stop-color="#7d7cff"/><stop offset="1" stop-color="#c2b7ff"/></linearGradient>
+  </defs>
+  <rect width="1200" height="350" rx="28" fill="url(#paper)"/>
+  <path d="M65 62H99" stroke="#5065da" stroke-width="4" stroke-linecap="round"/>
+  <g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="119" y="70" fill="#5664aa" font-size="22" font-weight="650" letter-spacing="1">POWERPOINT · LIQUID GLASS ADD-IN</text>
+    <text x="63" y="166" fill="#1f3297" font-size="65" font-weight="720">Turn shapes into</text>
+    <text x="63" y="239" fill="#1f3297" font-size="65" font-weight="720">refractive glass.</text>
+    <text x="68" y="300" fill="#65719b" font-size="24">Preview materials · Tune optics · Apply to the original shape</text>
+  </g>
+  <g id="project-mark" transform="translate(843 9) scale(7.25)" fill="none" stroke="url(#mark)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15.5 9.5C20.2 4.8 27.8 4.8 32.5 9.5L38.5 15.5C43.2 20.2 43.2 27.8 38.5 32.5L32.5 38.5C27.8 43.2 20.2 43.2 15.5 38.5L9.5 32.5C4.8 27.8 4.8 20.2 9.5 15.5L15.5 9.5Z"/>
+    <path d="M7.8 29.8C13.4 29.8 16.3 26.7 19.2 22.5C22.1 18.3 25.2 15.3 30.2 15.3C34.1 15.3 37.2 17.1 40.2 18.2"/>
+    <path d="M7.8 29.8C10.8 30.9 13.9 32.7 17.8 32.7C22.8 32.7 25.9 29.7 28.8 25.5C31.7 21.3 34.6 18.2 40.2 18.2"/>
+  </g>
+</svg>

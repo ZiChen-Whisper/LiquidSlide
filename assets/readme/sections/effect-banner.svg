@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="160" viewBox="0 0 1200 160" role="img" aria-labelledby="title desc">
+<title id="title">在 PowerPoint 里是什么效果</title><desc id="desc">LiquidSlide README 的第 01 节标题横幅。</desc>
+<defs><linearGradient id="paper" x2="1" y2=".15"><stop stop-color="#f9fbff"/><stop offset="1" stop-color="#f1f0ff"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#cbd3fc" stroke-opacity=".36" stroke-width="1"/></pattern></defs>
+<rect x="1" y="1" width="1198" height="158" rx="25" fill="url(#paper)" stroke="#e1e7fb" stroke-width="2"/>
+<path d="M780 1h305v158H780z" fill="url(#grid)"/>
+<rect x="55" y="27" width="36" height="3" rx="1.5" fill="#526cf0"/>
+<text x="104" y="35" fill="#4a5a9a" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="19" font-weight="700" letter-spacing="2">POWERPOINT / REAL RESULT</text>
+<text x="55" y="111" fill="#152b85" font-family="Segoe UI,Microsoft YaHei,PingFang SC,sans-serif" font-size="48" font-weight="700">在 PowerPoint 里是什么效果</text>
+<text x="1162" y="118" fill="#cad2ee" font-family="Segoe UI,sans-serif" font-size="76" font-weight="800" text-anchor="end">01</text>
+<g transform="translate(-105 0)">
+<rect x="964" y="35" width="160" height="88" rx="19" fill="#ffffff" fill-opacity=".58" stroke="#a9b9fb" stroke-width="2"/><path d="M980 102c30-34 50-42 78-25s39 16 59-6" fill="none" stroke="#4f6beb" stroke-width="4" stroke-linecap="round"/><rect x="1026" y="54" width="75" height="53" rx="13" fill="#b7b1fa" fill-opacity=".38" stroke="#8f90ea" stroke-width="1.5"/>
+</g>
+</svg>
