@@ -36,9 +36,8 @@ export function registerCommands(host: MacHostAdapter) {
   command("outline", async () => host.removeOutline((await host.inspectSelection()).shape));
   command("preferences", async () => { await Office.addin.showAsTaskpane(); host.openPreferences(); });
   command("about", () => host.showAbout());
-  void Office.onReady().then(() => {
-    if (Office.context.host !== Office.HostType.PowerPoint) return;
-    void Office.addin.setStartupBehavior(Office.StartupBehavior.load).catch(() => {});
+  void Office.onReady().then(info => {
+    if (info.host !== Office.HostType.PowerPoint) return;
     let checking = false;
     const takeClick = async () => {
       if (checking || busy) return;
@@ -50,18 +49,18 @@ export function registerCommands(host: MacHostAdapter) {
         const clicked = await PowerPoint.run(async context => {
           const selection = context.presentation.getSelectedShapes().load("items/id");
           await context.sync();
-          if (selection.items.length !== 1 || selection.items[0].id !== next.shape) return;
+          if (selection.items.length !== 1) return;
           const shape = selection.items[0];
           const slide = shape.getParentSlide().load("id");
           shape.tags.load("items/key,value");
           await context.sync();
-          if (slide.id !== next.slide || !shape.tags.items.some(t => t.key === "LIQUIDSLIDE_PENDING" && t.value === next.token)) return;
+          if (!shape.tags.items.some(t => t.key === "LIQUIDSLIDE_PENDING" && t.value === next.token)) return;
           const request = await localService<Click>("shortcut",{token:next.token});
           if (request.id) {
             shape.tags.delete("LIQUIDSLIDE_PENDING");
             await context.sync();
           }
-          return request;
+          return { ...request, slide: slide.id, shape: shape.id };
         });
         if (!clicked?.id) return;
         busy = true;
@@ -72,5 +71,8 @@ export function registerCommands(host: MacHostAdapter) {
       finally { checking = false; }
     };
     window.setInterval(() => void takeClick(),700);
+    if (Office.addin?.setStartupBehavior && Office.StartupBehavior) {
+      void Office.addin.setStartupBehavior(Office.StartupBehavior.load).catch(() => {});
+    }
   });
 }

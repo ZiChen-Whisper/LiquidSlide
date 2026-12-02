@@ -10,7 +10,8 @@ const read = name => readFileSync(new URL(name,import.meta.url),"utf8");
 const template = read("manifest-template.xml");
 const pin = { id:"first-1", name:"A & B", description:'<"tip">', settings:{schemaVersion:1, brightness:37} };
 test("the packaged manifest matches the initial installed ribbon", () => {
-  assert.equal(renderManifest(template,{language:"zh",pins:[]}),read("manifest.xml"));
+  assert.equal(renderManifest(template,{language:"zh",pins:[]}),read("manifest.xml").replace(/\r\n/g,"\n"));
+  assert.equal(renderManifest(template.replace(/\r?\n/g,"\r\n"),{language:"zh",pins:[]}),renderManifest(template,{language:"zh",pins:[]}));
 });
 test("the static Office.js ribbon leaves named pins to the native ribbon", () => {
   const ribbon = renderManifest(template,{language:"en",pins:[pin]});

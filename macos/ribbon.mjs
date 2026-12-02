@@ -38,7 +38,7 @@ export function renderManifest(template, state) {
   const groups = [group("materials", ["clear","white","black","frost"].map(fixed)), group("studio", [fixed("open")]),
     group("tools", ["shadow","outline"].map(fixed)), group("shortcuts", [fixed("pins")]),
     group("help", ["preferences","about"].map(fixed))];
-  return template.replace("<!-- ribbon-groups -->", () => groups.join("\n"))
+  return template.replace(/\r\n/g,"\n").replace("<!-- ribbon-groups -->", () => groups.join("\n"))
     .replace("</bt:ShortStrings>", () => labels.join("\n") + "</bt:ShortStrings>")
     .replace("</bt:LongStrings>", () => tips.join("\n") + "</bt:LongStrings>");
 }
