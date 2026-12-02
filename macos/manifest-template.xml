@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
+  <Id>8d7876db-c128-49ee-8d9b-a1372498c181</Id>
+  <Version>1.1.0.0</Version>
+  <ProviderName>LiquidSlide</ProviderName>
+  <DefaultLocale>zh-CN</DefaultLocale>
+  <DisplayName DefaultValue="LiquidSlide"/>
+  <Description DefaultValue="为选中的 PowerPoint 图形生成液态玻璃图片填充。"/>
+  <IconUrl DefaultValue="https://localhost:39831/assets/icon-32.png"/>
+  <SupportUrl DefaultValue="https://github.com/ZiChen-Whisper/LiquidSlide/issues"/>
+  <Hosts><Host Name="Presentation"/></Hosts>
+  <Requirements><Sets><Set Name="PowerPointApi" MinVersion="1.8"/><Set Name="SharedRuntime" MinVersion="1.1"/></Sets></Requirements>
+  <DefaultSettings><SourceLocation DefaultValue="https://localhost:39831/mac.html"/></DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts><Host xsi:type="Presentation"><Runtimes><Runtime resid="pane.url" lifetime="long"/></Runtimes><DesktopFormFactor>
+      <FunctionFile resid="pane.url"/>
+      <ExtensionPoint xsi:type="PrimaryCommandSurface"><CustomTab id="LiquidSlide.Tab">
+        <!-- ribbon-groups --><Label resid="brand"/>
+      </CustomTab></ExtensionPoint>
+    </DesktopFormFactor></Host></Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="open.16" DefaultValue="https://localhost:39831/icons/open-16.png"/>
+        <bt:Image id="open.32" DefaultValue="https://localhost:39831/icons/open-32.png"/>
+        <bt:Image id="open.80" DefaultValue="https://localhost:39831/icons/open-80.png"/>
+        <bt:Image id="clear.16" DefaultValue="https://localhost:39831/icons/clear-16.png"/>
+        <bt:Image id="clear.32" DefaultValue="https://localhost:39831/icons/clear-32.png"/>
+        <bt:Image id="clear.80" DefaultValue="https://localhost:39831/icons/clear-80.png"/>
+        <bt:Image id="white.16" DefaultValue="https://localhost:39831/icons/white-16.png"/>
+        <bt:Image id="white.32" DefaultValue="https://localhost:39831/icons/white-32.png"/>
+        <bt:Image id="white.80" DefaultValue="https://localhost:39831/icons/white-80.png"/>
+        <bt:Image id="black.16" DefaultValue="https://localhost:39831/icons/black-16.png"/>
+        <bt:Image id="black.32" DefaultValue="https://localhost:39831/icons/black-32.png"/>
+        <bt:Image id="black.80" DefaultValue="https://localhost:39831/icons/black-80.png"/>
+        <bt:Image id="frost.16" DefaultValue="https://localhost:39831/icons/frost-16.png"/>
+        <bt:Image id="frost.32" DefaultValue="https://localhost:39831/icons/frost-32.png"/>
+        <bt:Image id="frost.80" DefaultValue="https://localhost:39831/icons/frost-80.png"/>
+      <bt:Image id="shadow.16" DefaultValue="https://localhost:39831/icons/shadow-16.png"/><bt:Image id="shadow.32" DefaultValue="https://localhost:39831/icons/shadow-32.png"/><bt:Image id="shadow.80" DefaultValue="https://localhost:39831/icons/shadow-80.png"/><bt:Image id="outline.16" DefaultValue="https://localhost:39831/icons/outline-16.png"/><bt:Image id="outline.32" DefaultValue="https://localhost:39831/icons/outline-32.png"/><bt:Image id="outline.80" DefaultValue="https://localhost:39831/icons/outline-80.png"/><bt:Image id="preferences.16" DefaultValue="https://localhost:39831/icons/preferences-16.png"/><bt:Image id="preferences.32" DefaultValue="https://localhost:39831/icons/preferences-32.png"/><bt:Image id="preferences.80" DefaultValue="https://localhost:39831/icons/preferences-80.png"/><bt:Image id="about.16" DefaultValue="https://localhost:39831/icons/about-16.png"/><bt:Image id="about.32" DefaultValue="https://localhost:39831/icons/about-32.png"/><bt:Image id="about.80" DefaultValue="https://localhost:39831/icons/about-80.png"/></bt:Images>
+      <bt:Urls><bt:Url id="pane.url" DefaultValue="https://localhost:39831/mac.html"/><bt:Url id="commands.url" DefaultValue="https://localhost:39831/mac-commands.html"/></bt:Urls>
+      <bt:ShortStrings><bt:String id="brand" DefaultValue="LiquidSlide"/></bt:ShortStrings>
+      <bt:LongStrings></bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

@@ -22,6 +22,16 @@ describe("render transactions", () => {
     expect(renderer.render).toHaveBeenCalledTimes(1);
     expect(host.applyFill).not.toHaveBeenCalled();
   });
+  it("renders a Mac contour capture while validating the original selection at write time", async () => {
+    const { host, renderer } = setup();
+    const custom = { ...shape, shapeMode: "custom" as const, geometryXml: "<freeform/>" };
+    host.inspectSelection.mockResolvedValue({ shape: custom, savedSettings: null });
+    const adapter = { ...host, captureBackground: async () => ({ slideImageBase64: "background", maskBase64: "mask" }) };
+    const coordinator = new RenderCoordinator(adapter, renderer);
+    await coordinator.run(cloneSettings(), true, () => true);
+    expect(renderer.render).toHaveBeenCalledWith(expect.objectContaining({ shape: { ...custom, maskBase64: "mask" } }));
+    expect(host.applyFill).toHaveBeenCalledWith(custom, "png", expect.objectContaining({ shapeMode: "custom" }));
+  });
   it("writes only when the scene changes, but explicit apply always writes", async () => {
     const { coordinator, host } = setup();
     await coordinator.run(cloneSettings(), true, () => true);

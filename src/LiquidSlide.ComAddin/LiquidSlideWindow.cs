@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -22,6 +22,7 @@ namespace LiquidSlide.ComAddin
     {
         private PowerPointBridge bridge;
         private bool ready;
+        private bool pendingPreferences;
         private bool paneVisible;
         private bool windowActive;
         private bool initializing;
@@ -120,14 +121,14 @@ namespace LiquidSlide.ComAddin
             base.Dispose(disposing);
         }
 
-        internal void ApplyPreset(string preset)
+        internal void ApplyPreset(string preset, object settings = null)
         {
             if (commandBusy) throw new InvalidOperationException("正在应用材质，请稍后重试。");
             if (bridge == null) throw new InvalidOperationException("面板正在启动，请稍后重试。");
             if (!bridge.IsOwnerActive) throw new InvalidOperationException("请在此面板所属的 PowerPoint 窗口中应用材质。");
             var selection = serializer.DeserializeObject(serializer.Serialize(bridge.InspectSelection())) as IDictionary<string, object>;
             commandId = Guid.NewGuid().ToString("N");
-            pendingCommand = new { type = "preset", preset, shape = selection["shape"], commandId };
+            pendingCommand = new { type = "preset", preset, shape = selection["shape"], commandId, settings };
             commandBusy = true;
             // Create native handles without making the Office pane visible.
             var controlHandle = Handle;
@@ -135,6 +136,10 @@ namespace LiquidSlide.ComAddin
             _ = InitializeWebViewAsync();
             SendPendingCommand();
         }
+
+        internal void OpenPreferences() { pendingPreferences = true; SendPreferences(); }
+        private void SendPreferences() { if (!ready || !pendingPreferences) return; pendingPreferences = false; webView.CoreWebView2.PostWebMessageAsJson("{\"type\":\"preferences\"}"); }
+        internal void PreferencesChanged() { if (ready && !IsDisposed) webView.CoreWebView2?.PostWebMessageAsJson("{\"type\":\"preferencesChanged\"}"); }
 
         private void SendPendingCommand()
         {
@@ -174,7 +179,7 @@ namespace LiquidSlide.ComAddin
                 string pageRevision;
                 using (var sha = SHA256.Create())
                     pageRevision = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(Path.Combine(webRoot, "taskpane.html")))).Replace("-", "");
-                StartupDiagnostics.Write("Panel revision=contour-vector-4; web=" + webRoot + "; page=" + pageRevision);
+                StartupDiagnostics.Write("Panel revision=preferences-presets-1; web=" + webRoot + "; page=" + pageRevision);
                 webView.CoreWebView2.Navigate("https://liquidslide.local/taskpane.html?build=" + pageRevision);
             }
             catch (Exception exception)
@@ -220,7 +225,10 @@ namespace LiquidSlide.ComAddin
                         }
                         else selectionWatcher.Stop();
                         result = true; break;
-                    case "ready": ready = true; SendVisibility(); SendPendingCommand(); result = true; break;
+                    case "getPreferences": result = UserPreferences.Snapshot(); break;
+                    case "setPreferences": UserPreferences.Set(payload); result = UserPreferences.Snapshot(); break;
+                    case "syncShortcuts": UserPreferences.Sync(payload); result = true; break;
+                    case "ready": ready = true; SendVisibility(); SendPendingCommand(); SendPreferences(); result = true; break;
                     case "commandFinished":
                         if (!ribbonCommand) { result = false; break; }
                         commandBusy = false;
@@ -228,7 +236,7 @@ namespace LiquidSlide.ComAddin
                         if (payload.TryGetValue("error", out var error) && error != null && bridge.IsOwnerActive)
                             MessageBox.Show(Convert.ToString(error), "LiquidSlide", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         result = true; break;
-                    case "getRuntimeInfo": result = new { revision = "contour-vector-4" }; break;
+                    case "getRuntimeInfo": result = new { revision = "preferences-presets-1" }; break;
                     case "inspectSelection": result = bridge.InspectSelection(); break;
                     case "captureBackground":
                         result = bridge.CaptureBackground(payload);

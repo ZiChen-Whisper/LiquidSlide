@@ -24,3 +24,6 @@ assets/preview-background.jpg
 /unins*.exe
 /unins*.dat
 液态玻璃开源实现汇总报告.md
+
+dist-mac/
+!macos/LiquidSlide-Mac.pptx

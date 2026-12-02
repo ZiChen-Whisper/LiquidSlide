@@ -1,0 +1,4 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>LiquidSlide</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<body style="font:16px system-ui;margin:24px"><h3>LiquidSlide</h3><p id="message"></p><button id="close">关闭</button>
+<script>document.getElementById("message").textContent = decodeURIComponent(location.hash.slice(1)); Office.onReady(() => { document.getElementById("close").onclick = () => Office.context.ui.messageParent("close"); });</script></body></html>

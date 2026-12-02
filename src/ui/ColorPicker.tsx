@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useI18n } from "./Preferences";
 import type { RgbaColor } from "../domain/types";
 
 type PickerMode = "hex" | "rgb";
@@ -36,6 +37,7 @@ function fromBytes(red: string, green: string, blue: string): RgbColor | null {
 }
 
 export function ColorPicker({ value, onChange, disabled = false }: { value: RgbaColor; onChange: (value: RgbColor) => void; disabled?: boolean }) {
+  const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<PickerMode>("hex");
@@ -45,7 +47,7 @@ export function ColorPicker({ value, onChange, disabled = false }: { value: Rgba
     g: String(clampByte(value.g * 255)),
     b: String(clampByte(value.b * 255))
   });
-  const currentHex = useMemo(() => toHex(value), [value.r, value.g, value.b]);
+  const currentHex = toHex(value);
 
   useEffect(() => {
     setHexDraft(currentHex);
@@ -97,17 +99,17 @@ export function ColorPicker({ value, onChange, disabled = false }: { value: Rgba
     <button
       type="button"
       className="color-control"
-      aria-label="打开玻璃颜色选择器"
+      aria-label={t("打开玻璃颜色选择器")}
       aria-expanded={open}
       aria-haspopup="dialog"
-      title="打开玻璃颜色选择器"
+      title={t("打开玻璃颜色选择器")}
       disabled={disabled}
       style={{ backgroundColor: currentHex }}
       onClick={() => setOpen((current) => !current)}
     />
-    <div className="color-picker-menu" role="dialog" aria-label="玻璃颜色选择器">
-      <div className="color-picker-heading"><strong>玻璃颜色</strong><span>{currentHex.toUpperCase()}</span></div>
-      <div className={`color-picker-tabs ${mode}`} role="tablist" aria-label="颜色输入模式">
+    <div className="color-picker-menu" role="dialog" aria-label={t("玻璃颜色选择器")}>
+      <div className="color-picker-heading"><strong>{t("玻璃颜色")}</strong><span>{currentHex.toUpperCase()}</span></div>
+      <div className={`color-picker-tabs ${mode}`} role="tablist" aria-label={t("颜色输入模式")}>
         <button type="button" role="tab" aria-selected={mode === "hex"} className={mode === "hex" ? "active" : ""} onClick={() => setMode("hex")}>HEX</button>
         <button type="button" role="tab" aria-selected={mode === "rgb"} className={mode === "rgb" ? "active" : ""} onClick={() => setMode("rgb")}>RGB</button>
       </div>
@@ -115,9 +117,9 @@ export function ColorPicker({ value, onChange, disabled = false }: { value: Rgba
         <div className="color-rgb-fields">
           {(["r", "g", "b"] as const).map((channel) => <label key={channel}><span>{channel.toUpperCase()}</span><input inputMode="numeric" value={rgbDraft[channel]} maxLength={3} aria-label={`RGB ${channel.toUpperCase()}`} onChange={(event) => changeRgb(channel, event.target.value)} onBlur={() => restoreRgbField(channel)} /></label>)}
         </div>}
-      <div className="color-palette-heading"><span>色盘</span><small>点击颜色即可应用</small></div>
+      <div className="color-palette-heading"><span>{t("色盘")}</span><small>{t("点击颜色即可应用")}</small></div>
       <div className="color-swatch-grid">
-        {COLOR_PALETTE.map((color) => <button key={color} type="button" className={`color-swatch ${color === currentHex ? "active" : ""}`} style={{ backgroundColor: color }} aria-label={`选择颜色 ${color}`} title={color} onClick={() => selectColor(fromHex(color) as RgbColor)} />)}
+        {COLOR_PALETTE.map((color) => <button key={color} type="button" className={`color-swatch ${color === currentHex ? "active" : ""}`} style={{ backgroundColor: color }} aria-label={`${t("选择颜色")} ${color}`} title={color} onClick={() => selectColor(fromHex(color) as RgbColor)} />)}
       </div>
     </div>
   </div>;

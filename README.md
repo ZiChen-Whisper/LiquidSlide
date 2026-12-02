@@ -4,9 +4,11 @@
 
 **给 PowerPoint 图形加上一层会折射背景的玻璃。**
 
-LiquidSlide 是面向 Windows 桌面版 PowerPoint 的开源加载项。选中一个可填充的自选图形或自由曲线，选择材质并应用，它会把图形下方的画面渲染为玻璃填充；原图形及其文字仍留在幻灯片中。
+LiquidSlide 是面向 Windows 和 Mac 桌面版 PowerPoint 的开源加载项。选中一个可填充的自选图形或自由曲线，选择材质并应用，它会把图形下方的画面渲染为玻璃填充；原图形及其文字仍留在幻灯片中。
 
 [下载 Windows 安装包](https://github.com/ZiChen-Whisper/LiquidSlide/releases/latest) · [在线体验材质](https://liquidslide.zichenzou.chatgpt.site/#materials) · [查看更新记录](https://my.feishu.cn/wiki/TcfsweHDViQZCIkNJ9qcKEtWnpf?from=from_copylink) · [反馈问题](https://github.com/ZiChen-Whisper/LiquidSlide/issues)
+
+**macOS** · 下载 Mac 压缩包，解压后运行 Install.command。首次在新文稿中打开面板后，可以使用实时快捷按钮和 PowerPoint 原生图片亮度。[Mac 安装与使用说明](docs/MAC.md) · [下载 Mac 版](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/LiquidSlide-Mac.zip)
 
 ## <img src="assets/readme/sections/effect-banner.svg" width="100%" alt="在 PowerPoint 里是什么效果" />
 
@@ -33,7 +35,7 @@ LiquidSlide 是面向 Windows 桌面版 PowerPoint 的开源加载项。选中�
 
 安装按当前 Windows 用户进行，无需管理员权限。安装包不自动安装系统前置组件，且目前未进行代码签名。升级或卸载前也请先关闭 PowerPoint。
 
-> **需要的环境**：Windows x64、64 位桌面版 PowerPoint、.NET Framework 4.8、Microsoft Edge WebView2 Evergreen Runtime，以及支持 WebGPU 的显卡与驱动。目标宿主为 PowerPoint 2019 x64；其他 Office 版本和干净环境尚未全面验证。32 位 Office 与 macOS 不在当前支持范围。
+> **需要的环境**：Windows x64、64 位桌面版 PowerPoint、.NET Framework 4.8、Microsoft Edge WebView2 Evergreen Runtime，以及支持 WebGPU 的显卡与驱动。目标宿主为 PowerPoint 2019 x64；其他 Office 版本和干净环境尚未全面验证。此安装包适用于 Windows x64。
 
 ## <img src="assets/readme/sections/mechanism-banner.svg" width="100%" alt="它怎样工作" />
 

@@ -19,9 +19,11 @@ export class RenderCoordinator {
     try {
       const { shape } = await this.host.inspectSelection();
       if (!current()) return null;
-      const slideImageBase64 = await this.host.captureBackground(shape);
+      const captured = await this.host.captureBackground(shape);
+      const slideImageBase64 = typeof captured === "string" ? captured : captured.slideImageBase64;
+      const renderShape = typeof captured === "string" ? shape : { ...shape, maskBase64: captured.maskBase64 };
       if (!current()) return null;
-      return { shape, slideImageBase64 };
+      return { shape: renderShape, slideImageBase64 };
     } finally { this.busy = false; }
   }
 
@@ -34,11 +36,13 @@ export class RenderCoordinator {
       if (!current()) return null;
       if (target && !sameTarget(target, shape)) throw new Error("选区已切换，请重新应用。");
       const effective = { ...settings, shapeMode: shape.shapeMode ?? settings.shapeMode };
-      const slideImageBase64 = await this.host.captureBackground(shape);
+      const captured = await this.host.captureBackground(shape);
+      const slideImageBase64 = typeof captured === "string" ? captured : captured.slideImageBase64;
+      const renderShape = typeof captured === "string" ? shape : { ...shape, maskBase64: captured.maskBase64 };
       if (!current()) return null;
-      const key = JSON.stringify([shape, effective, slideImageBase64]);
+      const key = JSON.stringify([renderShape, effective, slideImageBase64]);
       const result = this.cache?.key === key ? this.cache.result
-        : await this.renderer.render({ shape, settings: effective, slideImageBase64 });
+        : await this.renderer.render({ shape: renderShape, settings: effective, slideImageBase64 });
       if (!current()) return null;
       this.cache = { key, result };
       // Selection/geometry can change while awaiting the GPU. The host checks again at write time.

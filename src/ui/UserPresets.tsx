@@ -1,239 +1,129 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { cloneSettings, normalizeSettings } from "../domain/settings";
+import { previewImage } from "../rendering/brightness";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { cloneSettings } from "../domain/settings";
+import { movePreset, PRESET_ORDER_KEY, PRESET_PREFIX, readPresets, type UserPreset } from "../domain/userPresets";
 import type { LiquidGlassSettingsV1, SelectedShapeInfo } from "../domain/types";
 import type { LiquidDomRenderer } from "../rendering/LiquidDomRenderer";
+import type { PaneHost } from "../host/paneHost";
 import { loadSample } from "./Preview";
+import { PresetDetails } from "./PresetDetails";
+import { useI18n } from "./Preferences";
 
-const PREFIX = "liquidslide.user-preset.v1.";
-interface UserPreset { id: string; name: string; description: string; settings: LiquidGlassSettingsV1 }
-type PresetPreviewStyle = CSSProperties & Record<`--${string}`, string>;
-function readPresets(): UserPreset[] {
-  const presets: UserPreset[] = [];
-  for (let index = 0; index < localStorage.length; index++) {
-    const key = localStorage.key(index);
-    if (!key?.startsWith(PREFIX)) continue;
-    try {
-      const item = JSON.parse(localStorage.getItem(key) ?? "null") as UserPreset | null;
-      if (item && typeof item.name === "string" && item.settings?.schemaVersion === 1) {
-        presets.push({ id: key.slice(PREFIX.length), name: item.name,
-          description: typeof item.description === "string" && item.description.trim() ? item.description : "自定义材质",
-          settings: normalizeSettings(item.settings) });
-      }
-    } catch { /* Preserve an unreadable entry instead of overwriting it. */ }
-  }
-  return presets.sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
-}
-
-function clamp(value: number, min: number, max: number) { return Math.min(max, Math.max(min, value)); }
-
-function previewStyle(settings: LiquidGlassSettingsV1): PresetPreviewStyle {
-  const tint = settings.tint;
-  const alpha = clamp(0.1 + tint.a * 0.45 + settings.opacity * 0.05, 0.08, 0.72);
-  return {
-    "--preset-fill": `rgba(${Math.round(tint.r * 255)}, ${Math.round(tint.g * 255)}, ${Math.round(tint.b * 255)}, ${alpha})`,
-    "--preset-blur": `${clamp(settings.blur / 2, 1, 12)}px`,
-    "--preset-brightness": String(clamp(1 + settings.brightness / 250, 0.6, 1.4)),
-    "--preset-specular": String(clamp(settings.specularStrength, 0, 1)),
-    "--preset-dispersion": String(clamp(settings.dispersion / 0.1, 0, 1))
-  };
-}
-
-function brightnessLabel(value: number) {
-  const rounded = Math.round(value);
-  return `亮度 ${rounded > 0 ? "+" : ""}${rounded}`;
-}
-
-const PRESET_PREVIEW_SHAPE: SelectedShapeInfo = {
-  id: "preset-preview",
-  slideId: "preset-preview",
-  left: 0,
-  top: 0,
-  width: 170,
-  height: 96,
-  rotation: 0,
-  adjustment: 0.2,
-  slideWidth: 230,
-  slideHeight: 160,
-  shapeMode: "roundedRectangle"
-};
-
+const SHAPE: SelectedShapeInfo = { id: "preset-preview", slideId: "preset-preview", left: 140, top: 57, width: 200, height: 200, rotation: 0, adjustment: 0.2, slideWidth: 480, slideHeight: 315.333333, shapeMode: "roundedRectangle" };
 function UserPresetPreview({ settings, renderer }: { settings: LiquidGlassSettingsV1; renderer: LiquidDomRenderer }) {
+  const { t } = useI18n();
+  const key = JSON.stringify(settings);
+  const renderSettings = useMemo(() => JSON.parse(key) as LiquidGlassSettingsV1, [key]);
   const [image, setImage] = useState("");
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let cancelled = false;
     setImage("");
+    setFailed(false);
     void (async () => {
       try {
-        const rendered = await renderer.render({
-          slideImageBase64: await loadSample(),
-          shape: PRESET_PREVIEW_SHAPE,
-          settings: { ...settings, shapeMode: "roundedRectangle", outputScale: 1 }
-        });
-        if (!cancelled) setImage(`data:image/png;base64,${rendered.pngBase64}`);
-      } catch { /* Keep a parameterized CSS fallback when WebGPU is unavailable. */ }
+        const slideImageBase64 = await loadSample();
+        if (cancelled) return;
+        const rendered = await renderer.render({ slideImageBase64, shape: SHAPE, settings: { ...renderSettings, shapeMode: "roundedRectangle", outputScale: 2 } });
+        if (cancelled) return;
+        const preview = await previewImage(rendered.pngBase64, renderSettings.brightness);
+        if (!cancelled) setImage(preview);
+      } catch { if (!cancelled) setFailed(true); }
     })();
     return () => { cancelled = true; };
-  }, [renderer, settings]);
-
-  return <span className="user-preset-preview" style={previewStyle(settings)} aria-hidden="true">
-    {image ? <img src={image} alt="" /> : <span className="user-preset-preview-fallback"><span className="user-preset-preview-shape" /></span>}
-  </span>;
+  }, [renderer, renderSettings]);
+  return <span className="user-preset-preview" aria-hidden="true">{image ? <img src={image} draggable={false} alt="" style={{ left: "8%", top: "8%", width: "84%", height: "84%", borderRadius: "20%" }} /> : <span className="thumbnail-pending">{t(failed ? "预览不可用" : "预览待渲染")}</span>}</span>;
 }
 
-export function UserPresets({
-  settings,
-  renderer,
-  activePresetId,
-  onApply,
-  onStatus
-}: {
-  settings: LiquidGlassSettingsV1;
-  renderer: LiquidDomRenderer;
-  activePresetId: string | null;
-  onApply: (settings: LiquidGlassSettingsV1, presetId: string) => void;
-  onStatus: (message: string) => void;
+export function UserPresets({ settings, renderer, adapter, activePresetId, onApply, onStatus, onDetailChange }: {
+  settings: LiquidGlassSettingsV1; renderer: LiquidDomRenderer; adapter: PaneHost;
+  activePresetId: string | null; onApply: (settings: LiquidGlassSettingsV1, presetId: string | null) => void;
+  onStatus: (message: string) => void; onDetailChange: (open: boolean) => void;
 }) {
+  const { t } = useI18n();
   const [items, setItems] = useState<UserPreset[]>([]);
   const [name, setName] = useState("");
-  const [editing, setEditing] = useState(false);
-  const [editingDescriptionId, setEditingDescriptionId] = useState<string | null>(null);
-  const [description, setDescription] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [detail, setDetail] = useState<UserPreset | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const mutation = useRef(false);
+  const saveButton = useRef<HTMLButtonElement>(null);
+  const cancelName = () => { setSavingName(false); setName(""); saveButton.current?.focus(); };
   const inputRef = useRef<HTMLInputElement>(null);
-  const descriptionRef = useRef<HTMLInputElement>(null);
-  const saveFormRef = useRef<HTMLDivElement>(null);
-  const skipDescriptionBlur = useRef(false);
-
+  const detailButton = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => { if (savingName) inputRef.current?.focus(); }, [savingName]);
   useEffect(() => {
-    if (editing) inputRef.current?.focus();
-  }, [editing]);
-
-  useEffect(() => {
-    if (editingDescriptionId) descriptionRef.current?.focus();
-  }, [editingDescriptionId]);
-
-  useEffect(() => {
-    if (!editing) return;
-    const closeOnOutsidePointer = (event: PointerEvent) => {
-      if (event.target instanceof Node && saveFormRef.current?.contains(event.target)) return;
-      setEditing(false);
-      setName("");
-    };
-    document.addEventListener("pointerdown", closeOnOutsidePointer);
-    return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
-  }, [editing]);
-
-  useEffect(() => {
-    const reload = () => {
-      try { setItems(readPresets()); }
-      catch { onStatus("无法读取本机预设存储，请检查 WebView2 数据目录权限。"); }
-    };
+    const reload = () => { try { setItems(readPresets()); } catch { onStatus("无法读取本机预设存储，请检查 WebView2 数据目录权限。"); } };
     reload();
-    const changed = (event: StorageEvent) => { if (!event.key || event.key.startsWith(PREFIX)) reload(); };
+    const changed = (event: StorageEvent) => { if (!event.key || event.key.startsWith(PRESET_PREFIX) || event.key === PRESET_ORDER_KEY) reload(); };
     window.addEventListener("storage", changed);
+    if (adapter.available) void adapter.syncShortcuts(readPresets().filter(item => item.pinned)).catch(() => onStatus("顶部菜单同步失败，请重新打开面板。"));
     return () => window.removeEventListener("storage", changed);
-  }, [onStatus]);
-
-  const save = () => {
-    if (!editing) { setEditing(true); return; }
-    if (!name.trim()) {
-      onStatus("请先给预设起一个名称。");
-      inputRef.current?.focus();
-      return;
-    }
+  }, [adapter, onStatus]);
+  const closeDetail = () => { setDetail(null); onDetailChange(false); requestAnimationFrame(() => detailButton.current?.focus()); };
+  const commit = async (key: string, value: string | null) => {
+    if (mutation.current) throw new Error("已有保存操作正在进行");
+    mutation.current = true; setBusy(true);
+    let previous: string | null = null;
+    let written = false;
     try {
-      const preset = { id: crypto.randomUUID(), name: name.trim(), description: "自定义材质", settings: cloneSettings(settings) };
-      // Each save has its own key: same-name presets and saves from other panes never overwrite each other.
-      localStorage.setItem(PREFIX + preset.id, JSON.stringify(preset));
+      previous = localStorage.getItem(key);
+      if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+      written = true;
+      if (adapter.available) await adapter.syncShortcuts(readPresets().filter(item => item.pinned));
       setItems(readPresets());
-      setName("");
-      setEditing(false);
-      onStatus(`已保存「${preset.name}」，下次打开仍可使用。`);
-    } catch { onStatus("保存失败：本机存储不可用或空间不足，当前参数仍保留在面板中。"); }
+    } catch (error) {
+      if (written && localStorage.getItem(key) === value) {
+        if (previous === null) localStorage.removeItem(key); else localStorage.setItem(key, previous);
+      }
+      throw error;
+    } finally { mutation.current = false; setBusy(false); }
   };
-
-  const remove = (item: UserPreset) => {
+  const save = async () => {
+    if (!savingName) { setSavingName(true); return; }
+    if (!name.trim()) { onStatus("请先给预设起一个名称。"); inputRef.current?.focus(); return; }
     try {
-      localStorage.removeItem(PREFIX + item.id);
-      setItems(readPresets());
-      onStatus(`已删除「${item.name}」。`);
-    } catch { onStatus("删除失败：本机预设存储不可用。"); }
+      const item: UserPreset = { id: crypto.randomUUID(), name: name.trim(), description: "", settings: cloneSettings(settings), pinned: false };
+      await commit(PRESET_PREFIX + item.id, JSON.stringify(item));
+      setName(""); setSavingName(false); onStatus("预设已保存。");
+    } catch { onStatus("保存失败，请重试。"); }
   };
-
-  const beginDescriptionEdit = (item: UserPreset) => {
-    setEditingDescriptionId(item.id);
-    setDescription(item.description);
+  const reorder = async (id: string, target: string) => {
+    try { const next = movePreset(readPresets(), id, target); await commit(PRESET_ORDER_KEY, JSON.stringify(next.map(item => item.id))); onStatus("预设顺序已保存。"); }
+    catch { onStatus("排序保存失败，请重试。"); }
   };
-
-  const saveDescription = (item: UserPreset) => {
-    const nextDescription = description.trim() || "自定义材质";
-    try {
-      const stored = JSON.parse(localStorage.getItem(PREFIX + item.id) ?? "null") as UserPreset | null;
-      if (!stored) throw new Error("预设不存在");
-      localStorage.setItem(PREFIX + item.id, JSON.stringify({ ...stored, description: nextDescription }));
-      setItems(readPresets());
-      setEditingDescriptionId(null);
-      onStatus(`已更新「${item.name}」的说明语。`);
-    } catch { onStatus("说明语保存失败：本机预设存储不可用。"); }
-  };
-
   return <section className="user-presets">
-    <div className="card-heading user-presets-heading">
-      <div className="user-presets-title">
-        <h2>我的预设</h2>
-        <span className="preset-help" tabIndex={0} role="img" aria-label="预设保存说明">
-          <span aria-hidden="true">!</span>
-          <span className="preset-help-tooltip" role="tooltip">保存当前材质和亮度；同名也会另存，不覆盖内置或已有预设。</span>
-        </span>
-      </div>
-      <div ref={saveFormRef} className={`save-preset-form ${editing ? "editing" : ""}`}>
-        <input ref={inputRef} aria-label="新预设名称" aria-hidden={!editing} tabIndex={editing ? 0 : -1}
-          placeholder="输入预设名称" maxLength={40} value={name}
-          onChange={event => setName(event.target.value)} onKeyDown={event => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); save(); }
-            if (event.key === "Escape") { setEditing(false); setName(""); }
-          }} />
-        <button type="button" className="primary save-preset-button" onClick={save}
-          aria-label={editing ? "确认" : "保存预设"}
-          title={editing ? "确认保存当前材质和亮度" : "输入名称后保存当前材质和亮度"}>
-          <span className="save-preset-label" aria-hidden="true">
-            <span className={editing ? "label-hidden" : ""}>保存预设</span>
-            <span className={editing ? "" : "label-hidden"}>确认</span>
-          </span>
-        </button>
+    <div className="card-heading user-presets-heading"><h2>{t("我的预设")}</h2>
+      <div className={`save-preset-form ${savingName ? "editing" : ""}`}>
+        <input ref={inputRef} aria-label={t("新预设名称")} aria-hidden={!savingName} tabIndex={savingName ? 0 : -1} placeholder={t("输入预设名称")} maxLength={40} value={name} onChange={event => setName(event.target.value)} onKeyDown={event => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); void save(); }
+          if (event.key === "Escape") cancelName();
+        }} />{savingName && <button type="button" className="text-button" disabled={busy} onClick={cancelName}>{t("取消")}</button>}<button ref={saveButton} type="button" disabled={busy || (savingName && !name.trim())} className="primary save-preset-button" onClick={() => void save()}>{t(savingName ? "确认" : "保存预设")}</button>
       </div>
     </div>
-    {items.length > 0 && <div className="preset-grid user-preset-grid">
-      {items.map(item => {
-        const matchesCurrentSettings = JSON.stringify({ ...item.settings, shapeMode: settings.shapeMode, outputScale: settings.outputScale }) === JSON.stringify(settings);
-        const active = activePresetId === item.id || (activePresetId === null && matchesCurrentSettings);
-        return <article className={`user-preset-card ${active ? "active" : ""}`} key={item.id}>
-          <button type="button" className="user-preset-apply" aria-pressed={active}
-            title={`载入「${item.name}」；点击底部“应用效果”才会修改 PPT 图形`}
-            onClick={() => { onApply({ ...cloneSettings(item.settings), shapeMode: settings.shapeMode }, item.id); onStatus(`已载入「${item.name}」，点击应用效果写入图形。`); }}>
-            <UserPresetPreview settings={item.settings} renderer={renderer} />
-            <span className="user-preset-copy"><strong>{item.name}</strong><small>{item.description}</small></span>
-          </button>
-          {editingDescriptionId === item.id ? <div className="user-preset-description-editor">
-            <input ref={descriptionRef} className="user-preset-description-input" aria-label={`编辑预设「${item.name}」的说明语`}
-              maxLength={30} value={description} onChange={event => setDescription(event.target.value)}
-              onBlur={() => {
-                if (skipDescriptionBlur.current) { skipDescriptionBlur.current = false; return; }
-                saveDescription(item);
-              }} onKeyDown={event => {
-                if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); saveDescription(item); }
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  skipDescriptionBlur.current = true;
-                  setEditingDescriptionId(null);
-                  setDescription("");
-                }
-              }} />
-          </div> : <button type="button" className="user-preset-edit" aria-label={`编辑预设「${item.name}」的说明语`} title="编辑说明语"
-            onClick={() => beginDescriptionEdit(item)}><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.12 2.12 0 0 0-3-3L5 17z" /><path d="m13.5 7.5 3 3" /></svg></button>}
-          <button type="button" className="user-preset-delete" aria-label={`删除预设「${item.name}」`} title="删除此预设"
-            onClick={() => remove(item)}><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
-        </article>;
-      })}
-    </div>}
+    {items.length > 0 && <>
+      <div className="preset-grid user-preset-grid">{items.map(item => <article key={item.id} className={`user-preset-card ${activePresetId === item.id ? "active" : ""} ${dragging === item.id ? "dragging" : ""} ${dropTarget === item.id ? "drop-target" : ""}`}
+        onDragOver={event => { if (dragging && dragging !== item.id) { event.preventDefault(); event.dataTransfer.dropEffect = "move"; setDropTarget(item.id); } }}
+        onDrop={event => { event.preventDefault(); const id = event.dataTransfer.getData("text/plain"); if (id === dragging && !busy) void reorder(id, item.id); setDragging(null); setDropTarget(null); }}>
+        <button className="preset-drag-handle" type="button" disabled={busy} draggable={!busy} aria-label={t("拖动调整顺序")} title={t("拖动排序；方向键上下移动")}
+          onDragStart={event => { setDragging(item.id); event.dataTransfer.setData("text/plain", item.id); event.dataTransfer.effectAllowed = "move"; }} onDragEnd={() => { setDragging(null); setDropTarget(null); }}
+          onKeyDown={event => { const offset = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0; const target = items[items.findIndex(value => value.id === item.id) + offset]; if (offset && target) { event.preventDefault(); void reorder(item.id, target.id); } }}>⠿</button>
+        <button type="button" disabled={busy} className="user-preset-apply" aria-pressed={activePresetId === item.id} title={t("载入材质后，点击应用效果写入 PPT。")}
+          onClick={() => { onApply({ ...cloneSettings(item.settings), shapeMode: settings.shapeMode }, item.id); onStatus("预设已载入，点击应用效果写入图形。"); }}>
+          <UserPresetPreview settings={item.settings} renderer={renderer} /><span className="user-preset-copy"><strong>{item.name}</strong><small>{item.description || t("自定义材质")}</small></span>
+        </button>
+        <button type="button" disabled={busy} className="user-preset-edit" aria-label={`${t("预设详情")} · ${item.name}`} title={t("预设详情")} onClick={event => { detailButton.current = event.currentTarget; setDetail(item); onDetailChange(true); }}>↗</button>
+      </article>)}</div>
+    </>}
+    {detail && createPortal(<PresetDetails liveRibbonPins={adapter.liveRibbonPins} supportsRibbonPins={adapter.supportsRibbonPins !== false} item={detail} renderer={renderer} onClose={closeDetail} onSave={async item => {
+      const current = readPresets().find(value => value.id === detail.id);
+      if (JSON.stringify(current) !== JSON.stringify(detail)) throw new Error("预设已在其他窗口更改，请返回列表后重新打开。 ");
+      await commit(PRESET_PREFIX + item.id, JSON.stringify(item));
+      if (activePresetId === item.id) onApply({ ...cloneSettings(item.settings), shapeMode: settings.shapeMode }, item.id);
+      onStatus("预设已保存。");
+    }} onDelete={async () => { await commit(PRESET_PREFIX + detail.id, null); if (activePresetId === detail.id) onApply(cloneSettings(settings), null); onStatus("预设已删除。"); }} />, document.body)}
   </section>;
 }

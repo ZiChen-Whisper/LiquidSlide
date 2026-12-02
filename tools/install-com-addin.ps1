@@ -24,6 +24,19 @@ $assemblyPath = (Resolve-Path -LiteralPath $assemblyPath).ProviderPath
 $assemblyIdentity = [Reflection.AssemblyName]::GetAssemblyName($assemblyPath)
 if ($assemblyIdentity.Name -ne 'LiquidSlide.ComAddin') { throw 'Not a LiquidSlide COM assembly.' }
 $assemblyFullName = $assemblyIdentity.FullName
+# Use the CLR's original CodeBase, as RegAsm /codebase does. URI
+# serialization percent-escapes spaces and can change COM binding.
+$assemblyCodeBase = [Reflection.Assembly]::ReflectionOnlyLoadFrom($assemblyPath).CodeBase
+function Set-ManagedBinding($key, $typeName) {
+  $versionKey = Join-Path $key ($assemblyIdentity.Version.ToString())
+  New-Item -Path $versionKey -Force | Out-Null
+  foreach ($binding in @($key, $versionKey)) {
+    New-ItemProperty -Path $binding -Name Class -Value $typeName -PropertyType String -Force | Out-Null
+    New-ItemProperty -Path $binding -Name Assembly -Value $assemblyFullName -PropertyType String -Force | Out-Null
+    New-ItemProperty -Path $binding -Name RuntimeVersion -Value 'v4.0.30319' -PropertyType String -Force | Out-Null
+    New-ItemProperty -Path $binding -Name CodeBase -Value $assemblyCodeBase -PropertyType String -Force | Out-Null
+  }
+}
 
 New-Item -Path $progIdKey -Force | Out-Null
 Set-Item -Path $progIdKey -Value "LiquidSlide.ComAddin.ComAddin"
@@ -35,10 +48,7 @@ Set-Item -Path $classKey -Value "LiquidSlide.ComAddin.ComAddin"
 New-Item -Path $inprocKey -Force | Out-Null
 Set-Item -Path $inprocKey -Value "mscoree.dll"
 New-ItemProperty -Path $inprocKey -Name ThreadingModel -Value Both -PropertyType String -Force | Out-Null
-New-ItemProperty -Path $inprocKey -Name Class -Value "LiquidSlide.ComAddin.ComAddin" -PropertyType String -Force | Out-Null
-New-ItemProperty -Path $inprocKey -Name Assembly -Value $assemblyFullName -PropertyType String -Force | Out-Null
-New-ItemProperty -Path $inprocKey -Name RuntimeVersion -Value "v4.0.30319" -PropertyType String -Force | Out-Null
-New-ItemProperty -Path $inprocKey -Name CodeBase -Value ([Uri]$assemblyPath).AbsoluteUri -PropertyType String -Force | Out-Null
+Set-ManagedBinding $inprocKey 'LiquidSlide.ComAddin.ComAddin'
 New-Item -Path (Join-Path $classKey "ProgId") -Force | Out-Null
 Set-Item -Path (Join-Path $classKey "ProgId") -Value "LiquidSlide.PowerPointAddin"
 New-Item -Path (Join-Path $classKey "Implemented Categories\{62C8FE65-4EBB-45E7-B440-6E39B2CDBF29}") -Force | Out-Null
@@ -52,10 +62,7 @@ Set-Item -Path $controlClassKey -Value "LiquidSlide.ComAddin.LiquidSlideWindow"
 New-Item -Path $controlInprocKey -Force | Out-Null
 Set-Item -Path $controlInprocKey -Value "mscoree.dll"
 New-ItemProperty -Path $controlInprocKey -Name ThreadingModel -Value Both -PropertyType String -Force | Out-Null
-New-ItemProperty -Path $controlInprocKey -Name Class -Value "LiquidSlide.ComAddin.LiquidSlideWindow" -PropertyType String -Force | Out-Null
-New-ItemProperty -Path $controlInprocKey -Name Assembly -Value $assemblyFullName -PropertyType String -Force | Out-Null
-New-ItemProperty -Path $controlInprocKey -Name RuntimeVersion -Value "v4.0.30319" -PropertyType String -Force | Out-Null
-New-ItemProperty -Path $controlInprocKey -Name CodeBase -Value ([Uri]$assemblyPath).AbsoluteUri -PropertyType String -Force | Out-Null
+Set-ManagedBinding $controlInprocKey 'LiquidSlide.ComAddin.LiquidSlideWindow'
 New-Item -Path (Join-Path $controlClassKey "ProgId") -Force | Out-Null
 Set-Item -Path (Join-Path $controlClassKey "ProgId") -Value "LiquidSlide.TaskPaneControl"
 New-Item -Path (Join-Path $controlClassKey "Control") -Force | Out-Null

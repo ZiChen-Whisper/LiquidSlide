@@ -21,6 +21,10 @@ The full texts below are included under the installed `licenses` directory and i
 
 PowerPoint and Office are not distributed with LiquidSlide. The installer is built with Inno Setup by Jordan Russell and Martijn Laan.
 
+## Mac add-in
+
+The Mac add-in uses fflate 0.8.2 by Arjun Barrett under the MIT license to read PowerPoint slide geometry. Its license is bundled with the Mac package. Office.js loads from the Microsoft CDN.
+
 ## Preview artwork
 
 `assets/preview-background.png` was AI-generated with the built-in image generation tool on 2026-09-07, using the maintainer-supplied reference only for its blue/violet flowing-petal style. It is a sample background, not a photograph or a screenshot of the plugin effect. The reference screenshot and former local JPEG are not bundled. See docs/PREVIEW-ARTWORK.md for the generation prompt.

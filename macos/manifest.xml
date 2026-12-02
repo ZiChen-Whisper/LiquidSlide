@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
+  <Id>8d7876db-c128-49ee-8d9b-a1372498c181</Id>
+  <Version>1.1.0.0</Version>
+  <ProviderName>LiquidSlide</ProviderName>
+  <DefaultLocale>zh-CN</DefaultLocale>
+  <DisplayName DefaultValue="LiquidSlide"/>
+  <Description DefaultValue="为选中的 PowerPoint 图形生成液态玻璃图片填充。"/>
+  <IconUrl DefaultValue="https://localhost:39831/assets/icon-32.png"/>
+  <SupportUrl DefaultValue="https://github.com/ZiChen-Whisper/LiquidSlide/issues"/>
+  <Hosts><Host Name="Presentation"/></Hosts>
+  <Requirements><Sets><Set Name="PowerPointApi" MinVersion="1.8"/><Set Name="SharedRuntime" MinVersion="1.1"/></Sets></Requirements>
+  <DefaultSettings><SourceLocation DefaultValue="https://localhost:39831/mac.html"/></DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts><Host xsi:type="Presentation"><Runtimes><Runtime resid="pane.url" lifetime="long"/></Runtimes><DesktopFormFactor>
+      <FunctionFile resid="pane.url"/>
+      <ExtensionPoint xsi:type="PrimaryCommandSurface"><CustomTab id="LiquidSlide.Tab">
+        <Group id="LiquidSlide.materials"><Label resid="materials"/><Icon><bt:Image size="16" resid="open.16"/><bt:Image size="32" resid="open.32"/><bt:Image size="80" resid="open.80"/></Icon><Control xsi:type="Button" id="LiquidSlide.clear"><Label resid="s0"/><Supertip><Title resid="s0"/><Description resid="s0t"/></Supertip><Icon><bt:Image size="16" resid="clear.16"/><bt:Image size="32" resid="clear.32"/><bt:Image size="80" resid="clear.80"/></Icon><Action xsi:type="ExecuteFunction"><FunctionName>liquid_clear</FunctionName></Action></Control><Control xsi:type="Button" id="LiquidSlide.white"><Label resid="s1"/><Supertip><Title resid="s1"/><Description resid="s1t"/></Supertip><Icon><bt:Image size="16" resid="white.16"/><bt:Image size="32" resid="white.32"/><bt:Image size="80" resid="white.80"/></Icon><Action xsi:type="ExecuteFunction"><FunctionName>liquid_white</FunctionName></Action></Control><Control xsi:type="Button" id="LiquidSlide.black"><Label resid="s2"/><Supertip><Title resid="s2"/><Description resid="s2t"/></Supertip><Icon><bt:Image size="16" resid="black.16"/><bt:Image size="32" resid="black.32"/><bt:Image size="80" resid="black.80"/></Icon><Action xsi:type="ExecuteFunction"><FunctionName>liquid_black</FunctionName></Action></Control><Control xsi:type="Button" id="LiquidSlide.frost"><Label resid="s3"/><Supertip><Title resid="s3"/><Description resid="s3t"/></Supertip><Icon><bt:Image size="16" resid="frost.16"/><bt:Image size="32" resid="frost.32"/><bt:Image size="80" resid="frost.80"/></Icon><Action xsi:type="ExecuteFunction"><FunctionName>liquid_frost</FunctionName></Action></Control></Group>
+<Group id="LiquidSlide.studio"><Label resid="studio"/><Icon><bt:Image size="16" resid="open.16"/><bt:Image size="32" resid="open.32"/><bt:Image size="80" resid="open.80"/></Icon><Control xsi:type="Button" id="LiquidSlide.open"><Label resid="s5"/><Supertip><Title resid="s5"/><Description resid="s5t"/></Supertip><Icon><bt:Image size="16" resid="open.16"/><bt:Image size="32" resid="open.32"/><bt:Image size="80" resid="open.80"/></Icon><Action xsi:type="ShowTaskpane"><TaskpaneId>LiquidSlide.Pane</TaskpaneId><SourceLocation resid="pane.url"/></Action></Control></Group>
+<Group id="LiquidSlide.tools"><Label resid="tools"/><Icon><bt:Image size="16" resid="open.16"/><bt:Image size="32" resid="open.32"/><bt:Image size="80" resid="open.80"/></Icon><Control xsi:type="Button" id="LiquidSlide.shadow"><Label resid="s7"/><Supertip><Title resid="s7"/><Description resid="s7t"/></Supertip><Icon><bt:Image size="16" resid="shadow.16"/><bt:Image size="32" resid="shadow.32"/><bt:Image size="80" resid="shadow.80"/></Icon><Action xsi:type="ExecuteFunction"><FunctionName>liquid_shadow</FunctionName></Action></Control><Control xsi:type="Button" id="LiquidSlide.outline"><Label resid="s8"/><Supertip><Title resid="s8"/><Description resid="s8t"/></Supertip><Icon><bt:Image size="16" resid="outline.16"/><bt:Image size="32" resid="outline.32"/><bt:Image size="80" resid="outline.80"/></Icon><Action xsi:type="ExecuteFunction"><FunctionName>liquid_outline</FunctionName></Action></Control></Group>
+<Group id="LiquidSlide.shortcuts"><Label resid="shortcuts"/><Icon><bt:Image size="16" resid="open.16"/><bt:Image size="32" resid="open.32"/><bt:Image size="80" resid="open.80"/></Icon><Control xsi:type="Button" id="LiquidSlide.pins"><Label resid="s10"/><Supertip><Title resid="s10"/><Description resid="s10t"/></Supertip><Icon><bt:Image size="16" resid="open.16"/><bt:Image size="32" resid="open.32"/><bt:Image size="80" resid="open.80"/></Icon><Action xsi:type="ExecuteFunction"><FunctionName>liquid_pins</FunctionName></Action></Control></Group>
+<Group id="LiquidSlide.help"><Label resid="help"/><Icon><bt:Image size="16" resid="open.16"/><bt:Image size="32" resid="open.32"/><bt:Image size="80" resid="open.80"/></Icon><Control xsi:type="Button" id="LiquidSlide.preferences"><Label resid="s12"/><Supertip><Title resid="s12"/><Description resid="s12t"/></Supertip><Icon><bt:Image size="16" resid="preferences.16"/><bt:Image size="32" resid="preferences.32"/><bt:Image size="80" resid="preferences.80"/></Icon><Action xsi:type="ExecuteFunction"><FunctionName>liquid_preferences</FunctionName></Action></Control><Control xsi:type="Button" id="LiquidSlide.about"><Label resid="s13"/><Supertip><Title resid="s13"/><Description resid="s13t"/></Supertip><Icon><bt:Image size="16" resid="about.16"/><bt:Image size="32" resid="about.32"/><bt:Image size="80" resid="about.80"/></Icon><Action xsi:type="ExecuteFunction"><FunctionName>liquid_about</FunctionName></Action></Control></Group><Label resid="brand"/>
+      </CustomTab></ExtensionPoint>
+    </DesktopFormFactor></Host></Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="open.16" DefaultValue="https://localhost:39831/icons/open-16.png"/>
+        <bt:Image id="open.32" DefaultValue="https://localhost:39831/icons/open-32.png"/>
+        <bt:Image id="open.80" DefaultValue="https://localhost:39831/icons/open-80.png"/>
+        <bt:Image id="clear.16" DefaultValue="https://localhost:39831/icons/clear-16.png"/>
+        <bt:Image id="clear.32" DefaultValue="https://localhost:39831/icons/clear-32.png"/>
+        <bt:Image id="clear.80" DefaultValue="https://localhost:39831/icons/clear-80.png"/>
+        <bt:Image id="white.16" DefaultValue="https://localhost:39831/icons/white-16.png"/>
+        <bt:Image id="white.32" DefaultValue="https://localhost:39831/icons/white-32.png"/>
+        <bt:Image id="white.80" DefaultValue="https://localhost:39831/icons/white-80.png"/>
+        <bt:Image id="black.16" DefaultValue="https://localhost:39831/icons/black-16.png"/>
+        <bt:Image id="black.32" DefaultValue="https://localhost:39831/icons/black-32.png"/>
+        <bt:Image id="black.80" DefaultValue="https://localhost:39831/icons/black-80.png"/>
+        <bt:Image id="frost.16" DefaultValue="https://localhost:39831/icons/frost-16.png"/>
+        <bt:Image id="frost.32" DefaultValue="https://localhost:39831/icons/frost-32.png"/>
+        <bt:Image id="frost.80" DefaultValue="https://localhost:39831/icons/frost-80.png"/>
+      <bt:Image id="shadow.16" DefaultValue="https://localhost:39831/icons/shadow-16.png"/><bt:Image id="shadow.32" DefaultValue="https://localhost:39831/icons/shadow-32.png"/><bt:Image id="shadow.80" DefaultValue="https://localhost:39831/icons/shadow-80.png"/><bt:Image id="outline.16" DefaultValue="https://localhost:39831/icons/outline-16.png"/><bt:Image id="outline.32" DefaultValue="https://localhost:39831/icons/outline-32.png"/><bt:Image id="outline.80" DefaultValue="https://localhost:39831/icons/outline-80.png"/><bt:Image id="preferences.16" DefaultValue="https://localhost:39831/icons/preferences-16.png"/><bt:Image id="preferences.32" DefaultValue="https://localhost:39831/icons/preferences-32.png"/><bt:Image id="preferences.80" DefaultValue="https://localhost:39831/icons/preferences-80.png"/><bt:Image id="about.16" DefaultValue="https://localhost:39831/icons/about-16.png"/><bt:Image id="about.32" DefaultValue="https://localhost:39831/icons/about-32.png"/><bt:Image id="about.80" DefaultValue="https://localhost:39831/icons/about-80.png"/></bt:Images>
+      <bt:Urls><bt:Url id="pane.url" DefaultValue="https://localhost:39831/mac.html"/><bt:Url id="commands.url" DefaultValue="https://localhost:39831/mac-commands.html"/></bt:Urls>
+      <bt:ShortStrings><bt:String id="brand" DefaultValue="LiquidSlide"/><bt:String id="s0" DefaultValue="通透玻璃"/>
+<bt:String id="s1" DefaultValue="珍珠玻璃"/>
+<bt:String id="s2" DefaultValue="曜黑玻璃"/>
+<bt:String id="s3" DefaultValue="磨砂玻璃"/>
+<bt:String id="materials" DefaultValue="玻璃材质"/>
+<bt:String id="s5" DefaultValue="打开面板"/>
+<bt:String id="studio" DefaultValue="材质工作台"/>
+<bt:String id="s7" DefaultValue="添加阴影"/>
+<bt:String id="s8" DefaultValue="去除框线"/>
+<bt:String id="tools" DefaultValue="图形调整"/>
+<bt:String id="s10" DefaultValue="快捷预设"/>
+<bt:String id="shortcuts" DefaultValue="我的快捷预设"/>
+<bt:String id="s12" DefaultValue="偏好设置"/>
+<bt:String id="s13" DefaultValue="关于"/>
+<bt:String id="help" DefaultValue="帮助"/></bt:ShortStrings>
+      <bt:LongStrings><bt:String id="s0t" DefaultValue="在当前 PowerPoint 窗口操作。选择一个可填充图形后应用材质或图形调整。"/>
+<bt:String id="s1t" DefaultValue="在当前 PowerPoint 窗口操作。选择一个可填充图形后应用材质或图形调整。"/>
+<bt:String id="s2t" DefaultValue="在当前 PowerPoint 窗口操作。选择一个可填充图形后应用材质或图形调整。"/>
+<bt:String id="s3t" DefaultValue="在当前 PowerPoint 窗口操作。选择一个可填充图形后应用材质或图形调整。"/>
+<bt:String id="s5t" DefaultValue="在当前 PowerPoint 窗口操作。选择一个可填充图形后应用材质或图形调整。"/>
+<bt:String id="s7t" DefaultValue="在当前 PowerPoint 窗口操作。选择一个可填充图形后应用材质或图形调整。"/>
+<bt:String id="s8t" DefaultValue="在当前 PowerPoint 窗口操作。选择一个可填充图形后应用材质或图形调整。"/>
+<bt:String id="s10t" DefaultValue="固定项同步到「开始」选项卡的 LiquidSlide 按钮。"/>
+<bt:String id="s12t" DefaultValue="在当前 PowerPoint 窗口操作。选择一个可填充图形后应用材质或图形调整。"/>
+<bt:String id="s13t" DefaultValue="在当前 PowerPoint 窗口操作。选择一个可填充图形后应用材质或图形调整。"/></bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

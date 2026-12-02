@@ -45,6 +45,15 @@ async function readTextureToCanvas(
   return canvas;
 }
 
+async function validateGpuWork(device: GPUDevice, label: string, run: () => void | Promise<void>) {
+  device.pushErrorScope("validation");
+  let gpuError: GPUError | null;
+  try {
+    await run();
+  } finally { gpuError = await device.popErrorScope(); }
+  if (gpuError) throw new Error(`${label}：${gpuError.message}`);
+}
+
 export class WebGpuLiquidDomRenderer implements LiquidDomRenderer {
   private device: GPUDevice | null = null;
   private core: WebGpuGlassCore | null = null;
@@ -52,19 +61,18 @@ export class WebGpuLiquidDomRenderer implements LiquidDomRenderer {
 
   private async initialize(): Promise<void> {
     if (this.device && this.core) return;
-    if (!navigator.gpu) throw new Error("当前 PowerPoint WebView2 未提供 WebGPU（navigator.gpu）。");
+    if (!navigator.gpu) throw new Error("当前 PowerPoint 面板未提供 WebGPU（navigator.gpu）。");
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
     if (!adapter) throw new Error("没有找到可用的 WebGPU 图形适配器。");
-    this.device = await adapter.requestDevice();
-    this.device.pushErrorScope("validation");
+    const device = await adapter.requestDevice();
+    this.device = device;
     try {
-      this.core = new WebGpuGlassCore({ device: this.device, format: "rgba8unorm" });
-    } finally {
-      const error = await this.device.popErrorScope();
-      if (error) {
-        this.destroy();
-        throw new Error(`玻璃渲染管线初始化失败：${error.message}`);
-      }
+      await validateGpuWork(device, "玻璃渲染管线初始化失败", () => {
+        this.core = new WebGpuGlassCore({ device, format: "rgba8unorm" });
+      });
+    } catch (error) {
+      this.destroy();
+      throw error;
     }
   }
 
@@ -129,23 +137,19 @@ export class WebGpuLiquidDomRenderer implements LiquidDomRenderer {
         cornerSmoothing: 0
       }));
       scene.add(container);
-      device.pushErrorScope("validation");
-      try {
+      await validateGpuWork(device, "玻璃渲染失败", async () => {
         core.render({
-        scene,
-        // Core target dimensions are physical pixels; dpr scales scene geometry.
-        width: pixelWidth,
-        height: pixelHeight,
-        dpr: scale,
-        outputTexture,
-        backdropTexture,
-        contour
+          scene,
+          // Core target dimensions are physical pixels; dpr scales scene geometry.
+          width: pixelWidth,
+          height: pixelHeight,
+          dpr: scale,
+          outputTexture,
+          backdropTexture,
+          contour
         });
         await device.queue.onSubmittedWorkDone();
-      } finally {
-        const error = await device.popErrorScope();
-        if (error) throw new Error(`玻璃渲染失败：${error.message}`);
-      }
+      });
       const rendered = await readTextureToCanvas(device, outputTexture, pixelWidth, pixelHeight);
       const resultCanvas = cropCenter(rendered, pixelWidth, pixelHeight, padding, shapeWidth, shapeHeight, scale, localBackdrop);
       return {

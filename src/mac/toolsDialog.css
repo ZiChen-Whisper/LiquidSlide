@@ -1,0 +1,14 @@
+body { margin:0; font:14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif; background:Canvas; color:CanvasText; }
+.tools-dialog { display:grid; height:100vh; grid-template-rows:minmax(0,1fr) auto; }
+.tools-dialog main { overflow:auto; padding:16px 24px; }
+.tools-dialog h1 { font-size:25px; margin:0 0 6px; }
+.tools-dialog h2 { font-size:15px; margin:0 0 4px; }
+.tools-dialog section { background:color-mix(in srgb,CanvasText 5%,Canvas); padding:12px; border-radius:10px; margin:10px 0; }
+.tools-dialog p { margin:4px 0; }
+.tools-dialog nav { display:flex; flex-wrap:wrap; gap:6px 16px; }
+.tools-dialog ol { max-height:12em; overflow:auto; padding-inline-start:28px; }
+.tools-dialog footer { display:flex; gap:8px; align-items:center; padding:10px 24px; border-top:1px solid GrayText; }
+.tools-dialog footer span { flex:1; }
+.tools-dialog button { background:ButtonFace; color:ButtonText; font:inherit; border:1px solid GrayText; border-radius:8px; padding:5px 12px; }
+.tools-dialog .preset-choice { text-align:start; display:block; width:100%; margin:8px 0; }
+.tools-dialog small { display:block; }

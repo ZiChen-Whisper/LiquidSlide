@@ -41,6 +41,9 @@ export interface SelectedShapeInfo {
   maskBase64?: string;
   presentationId?: string;
   zOrder?: number;
+  flipH?: boolean;
+  flipV?: boolean;
+  geometryXml?: string;
   shapeMode?: ShapeMode;
   id: string;
   slideId: string;
