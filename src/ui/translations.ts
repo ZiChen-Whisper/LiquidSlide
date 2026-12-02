@@ -1,4 +1,5 @@
 const EN: Record<string, string> = {
+  "示例背景":"Sample backdrop", "幻灯片背景":"Slide backdrop", "添加阴影":"Add shadow", "去除框线":"Remove outline",
   "删除这个预设？":"Delete this preset?", "确认删除":"Confirm deletion", "取消":"Cancel",
   "检测到旧版宿主或面板，请保存并完全关闭 PowerPoint 后重新安装最新体验版本。":"The host and panel versions differ. Save your work, close PowerPoint completely, and reinstall the latest preview build.",
   "预览不可用":"Preview unavailable",

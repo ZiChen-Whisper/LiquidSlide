@@ -365,10 +365,11 @@ export default function App({ previewBackground, materialImages }: { previewBack
             <rect x="7" y="10" width="17" height="13" rx="4" fill="currentColor" opacity=".08" />
             <rect x="6" y="9" width="17" height="13" rx="4" fill="currentColor" opacity=".14" />
             <rect x="4" y="5" width="17" height="13" rx="4" fill="#f0f1ff" stroke="currentColor" strokeWidth="1.4" />
-          </svg>
+          </svg><span>{t("添加阴影")}</span>
         </button>}
         <button className="secondary shadow-action" type="button" title={t("立即去除 PPT 原有外框线，保留玻璃自身高光")} aria-label={t("去除图形描边")} disabled={busy || !available || !selectedShape} onClick={() => void editShape(true)}>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="4" strokeDasharray="3 2" /><path d="m3 21 18-18" /></svg>
+          <span>{t("去除框线")}</span>
         </button>
         <button className="primary apply-button" type="button" disabled={busy || !available || !selectedShape} onClick={() => void capture()}>
           {busy && <span className="loading-spinner" aria-hidden="true" />}<span>{t(busy ? "处理中…" : "应用效果")}</span>

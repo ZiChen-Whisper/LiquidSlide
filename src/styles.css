@@ -1413,3 +1413,11 @@ html[lang=en] .preset strong { font-size:11px; }
   .user-presets-heading .save-preset-form.editing { width: 100%; }
   .save-preset-form.editing input { flex: 1; min-width: 70px; }
 }
+
+.footer-actions { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr); }
+.footer-actions .shadow-action { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 3px; width: auto; font-size: 11px; line-height: 1.15; }
+.footer-actions .shadow-action svg { width: 18px; height: 18px; }
+@media (max-height: 720px) {
+  main > div > .preview-card { margin-block-end: 8px; }
+  .preview-card .preview { max-height: 27vh; width: auto; margin-inline: auto; }
+}

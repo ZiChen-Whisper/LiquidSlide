@@ -5,7 +5,7 @@
 1. 解压 LiquidSlide-Mac.zip，双击 Install.command。安装使用当前用户的登录钥匙串，首次会要求用触控 ID 或系统密码批准 localhost 的 HTTPS 证书。
 2. PowerPoint 首次加载随包的 LiquidSlideNative.ppam 时，请为该加载项选择“启用宏”。安装还可能提示允许本地服务控制 PowerPoint。
 3. 打开随包提供的 LiquidSlide-Mac.pptx。它包含四种材质的实机样例，也能用于首次加载插件。进入顶部的 **LiquidSlide** 选项卡，点击 **打开面板**。
-4. 在自己的文稿中单选一个图形。点击功能区中的材质可以直接应用。也可以在面板选择材质，点击 **真实** 预览背景，再点 **应用效果**。如果新文稿尚未显示选项卡，可从 **开始 → 加载项** 选择 LiquidSlide。PowerPoint 已经打开时，先保存工作，必要时退出并重新打开。
+4. 在自己的文稿中单选一个图形。点击功能区中的材质可以直接应用。也可以在面板选择材质，点击 **幻灯片背景** 预览背景，再点 **应用效果**。如果新文稿尚未显示选项卡，可从 **开始 → 加载项** 选择 LiquidSlide。PowerPoint 已经打开时，先保存工作，必要时退出并重新打开。
 
 本地服务需要 Node.js 20 或更新版本。安装脚本会查找 PATH、Homebrew、/usr/local 和本机 ChatGPT 应用内的 Node，也可以通过 LIQUIDSLIDE_NODE 指定可执行文件。PowerPoint 需要支持 PowerPointApi 1.8 和 SharedRuntime 1.1，面板需要 WebGPU。已在 Apple Silicon Mac 的 PowerPoint 16.98 上实测。Office.js 从微软 CDN 加载，首次打开需要联网。幻灯片图像在本机处理。
 

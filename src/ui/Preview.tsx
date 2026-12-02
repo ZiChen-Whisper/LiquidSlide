@@ -84,8 +84,8 @@ export function Preview({ settings, renderer, source, real = false, onModeChange
       }} />
     <div className="preview-switch" role="group" aria-label={t("预览来源")}>
       <span className={`switch-thumb ${real ? "real" : ""}`} aria-hidden="true" />
-      <button type="button" aria-pressed={!real} disabled={disabled} title={t("使用固定背景查看材质，不修改幻灯片")} onClick={() => onModeChange(false)}>{t("示例")}</button>
-      <button type="button" aria-pressed={real} disabled={disabled || !available} title={t("读取所选图形后方的幻灯片背景；应用效果才会写入 PPT")} onClick={() => onModeChange(true)}>{t("真实")}</button>
+      <button type="button" aria-pressed={!real} disabled={disabled} title={t("使用固定背景查看材质，不修改幻灯片")} onClick={() => onModeChange(false)}>{t("示例背景")}</button>
+      <button type="button" aria-pressed={real} disabled={disabled || !available} title={t("读取所选图形后方的幻灯片背景；应用效果才会写入 PPT")} onClick={() => onModeChange(true)}>{t("幻灯片背景")}</button>
     </div>
     {unsupportedReal && <div className="preview-unsupported" role="status">
       <div className="preview-unsupported-card"><strong>{t("真实预览暂不支持")}</strong><span>{t("当前自由轮廓将使用圆角矩形示例展示；应用效果仍支持此图形。")}</span></div>
