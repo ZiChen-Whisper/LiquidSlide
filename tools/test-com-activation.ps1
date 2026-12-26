@@ -35,8 +35,19 @@ try {
     $clsid = [Guid]'D8097CA2-70BA-4CB0-9D87-2F8917898D6E'
     $registration = $classes.OpenSubKey("CLSID\{$clsid}\InprocServer32", $true)
     try {
+        $actualPath = (Resolve-Path -LiteralPath $AssemblyPath).ProviderPath
+        $runtimeCodeBase = [Reflection.Assembly]::ReflectionOnlyLoadFrom($actualPath).CodeBase
+        $version = [Reflection.AssemblyName]::GetAssemblyName($actualPath).Version.ToString()
+        foreach ($classId in @($clsid, [Guid]'8D175711-7BCE-4411-90EC-E20B9EA9BF1B')) {
+            foreach ($suffix in @('', "\$version")) {
+                $binding = $classes.OpenSubKey("CLSID\{$classId}\InprocServer32$suffix")
+                try {
+                    if ($binding.GetValue('CodeBase') -cne $runtimeCodeBase) { throw "CodeBase mismatch: $classId$suffix" }
+                } finally { $binding.Dispose() }
+            }
+        }
         if ($LegacyIdentity) { $registration.SetValue('Assembly', 'LiquidSlide.ComAddin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null') }
-        $expected = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path $AssemblyPath).Path).FullName
+        $expected = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path -LiteralPath $AssemblyPath).Path).FullName
         if (-not $LegacyIdentity -and $registration.GetValue('Assembly') -ne $expected) { throw 'Registered identity mismatch' }
     } finally { $registration.Dispose() }
     $control = $classes.OpenSubKey('CLSID\{8D175711-7BCE-4411-90EC-E20B9EA9BF1B}\InprocServer32')

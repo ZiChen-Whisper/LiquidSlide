@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -29,6 +29,9 @@ namespace LiquidSlide.ComAddin
         private PowerPoint.Application application;
         internal static PowerPoint.Application CurrentApplication { get; private set; }
         private Office.ICTPFactory factory;
+        private Office.IRibbonUI ribbon;
+        private readonly Dictionary<string, string> startupShortcuts = new Dictionary<string, string>();
+        private List<Dictionary<string, object>> NewShortcuts => UserPreferences.Presets.FindAll(p => !startupShortcuts.ContainsValue(Convert.ToString(p["id"])));
         private bool disconnecting;
         private readonly WindowPaneRegistry<WindowPane> panes;
 
@@ -39,6 +42,7 @@ namespace LiquidSlide.ComAddin
             StartupDiagnostics.Write("ComAddin constructor entered");
             try { panes = new WindowPaneRegistry<WindowPane>(IsAlive, ReleasePane); }
             catch (Exception error) { StartupDiagnostics.Write("ComAddin constructor failed", error); throw; }
+            UserPreferences.Changed += PreferencesChanged;
             StartupDiagnostics.Write("ComAddin constructor completed");
         }
 
@@ -61,8 +65,84 @@ namespace LiquidSlide.ComAddin
         public string GetCustomUI(string ribbonId)
         {
             using (var stream = typeof(ComAddin).Assembly.GetManifestResourceStream("LiquidSlide.Ribbon.xml"))
-            using (var reader = new System.IO.StreamReader(stream)) return reader.ReadToEnd();
+            using (var reader = new System.IO.StreamReader(stream))
+            {
+                var document = System.Xml.Linq.XDocument.Parse(reader.ReadToEnd());
+                System.Xml.Linq.XNamespace ns = "http://schemas.microsoft.com/office/2006/01/customui";
+                foreach (var group in document.Descendants(ns + "group"))
+                {
+                    if ((string)group.Attribute("id") != "LiquidSlideShortcutsGroup") continue;
+                    startupShortcuts.Clear();
+                    foreach (var preset in UserPreferences.Presets)
+                    {
+                        var presetId = Convert.ToString(preset["id"]);
+                        var controlId = ShortcutControlId(presetId);
+                        startupShortcuts[controlId] = presetId;
+                        group.Element(ns + "gallery").AddBeforeSelf(new System.Xml.Linq.XElement(ns + "button",
+                            new System.Xml.Linq.XAttribute("id", controlId), new System.Xml.Linq.XAttribute("size", "large"),
+                            new System.Xml.Linq.XAttribute("tag", "clear"), new System.Xml.Linq.XAttribute("getImage", "GetRibbonImage"),
+                            new System.Xml.Linq.XAttribute("getLabel", "GetDirectShortcutLabel"), new System.Xml.Linq.XAttribute("getVisible", "GetDirectShortcutVisible"),
+                            new System.Xml.Linq.XAttribute("getScreentip", "GetDirectShortcutTip"), new System.Xml.Linq.XAttribute("onAction", "OnDirectShortcut")));
+                    }
+                    break;
+                }
+                return document.ToString();
+            }
         }
+
+        public void OnRibbonLoad(Office.IRibbonUI ui) { ribbon = ui; }
+        private void PreferencesChanged()
+        {
+            try { ribbon?.Invalidate(); }
+            catch (Exception error) { StartupDiagnostics.Write("Ribbon preference notification failed", error); }
+            foreach (var pair in panes.Snapshot())
+                try { pair.Value.Control.PreferencesChanged(); }
+                catch (Exception error) { StartupDiagnostics.Write("Preference notification failed", error); }
+        }
+        public void OnPreferences(Office.IRibbonControl control) { try { OpenPane(CommandWindow(control)).Control.OpenPreferences(); } catch (Exception error) { ShowError(error); } }
+        private Dictionary<string, object> DirectShortcut(Office.IRibbonControl control) => startupShortcuts.TryGetValue(control.Id, out var id) ? UserPreferences.Presets.Find(p => Convert.ToString(p["id"]) == id) : null;
+        public bool GetDirectShortcutVisible(Office.IRibbonControl control) => DirectShortcut(control) != null;
+        public string GetDirectShortcutLabel(Office.IRibbonControl control) => DirectShortcut(control) is Dictionary<string, object> preset ? Convert.ToString(preset["name"]) : "";
+        public string GetDirectShortcutTip(Office.IRibbonControl control) => DirectShortcut(control) is Dictionary<string, object> preset && preset.TryGetValue("description", out var description) ? Convert.ToString(description) : GetDirectShortcutLabel(control);
+        public void OnDirectShortcut(Office.IRibbonControl control) { try { var preset = DirectShortcut(control); if (preset == null) return; ApplyUserShortcut(control, preset); } catch (Exception error) { ShowError(error); } }
+        private void ApplyUserShortcut(Office.IRibbonControl control, Dictionary<string, object> preset) { PruneClosedWindows(); var entry = EnsurePane(CommandWindow(control)); UpdateActivity(); entry.Control.ApplyPreset("user:" + Convert.ToString(preset["id"]), preset["settings"]); }
+        private static string ShortcutControlId(string presetId)
+        {
+            using (var hash = System.Security.Cryptography.SHA256.Create()) return "LiquidSlideUser_" + BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(presetId))).Replace("-", "");
+        }
+        public string GetShortcutId(Office.IRibbonControl control, int index) => ShortcutControlId(Convert.ToString(NewShortcuts[index]["id"]));
+        public bool GetShortcutsGroupVisible(Office.IRibbonControl control) => UserPreferences.Presets.Count > 0;
+        public bool GetNewShortcutsVisible(Office.IRibbonControl control) => NewShortcuts.Count > 0;
+        public int GetShortcutCount(Office.IRibbonControl control) => NewShortcuts.Count;
+        public bool GetShortcutsEnabled(Office.IRibbonControl control) => NewShortcuts.Count > 0;
+        public string GetShortcutLabel(Office.IRibbonControl control, int index) => Convert.ToString(NewShortcuts[index]["name"]);
+        public string GetShortcutTip(Office.IRibbonControl control, int index) => NewShortcuts[index].TryGetValue("description", out var description) ? Convert.ToString(description) : GetShortcutLabel(control, index);
+        public object GetShortcutImage(Office.IRibbonControl control, int index) => RibbonImages.Get("clear");
+        public void OnShortcut(Office.IRibbonControl control, string itemId, int index) {
+            try { var preset = UserPreferences.Presets.Find(p => ShortcutControlId(Convert.ToString(p["id"])) == itemId); if (preset == null) return; ApplyUserShortcut(control, preset); } catch (Exception error) { ShowError(error); }
+        }
+        public string GetRibbonLabel(Office.IRibbonControl control) {
+            switch(control.Id) {
+                case "LiquidSlideMaterials": return UserPreferences.Text("玻璃材质", "Glass materials");
+                case "LiquidSlideClear": return UserPreferences.Text("通透玻璃", "Clear glass");
+                case "LiquidSlideWhite": return UserPreferences.Text("珍珠玻璃", "Pearl glass");
+                case "LiquidSlideBlack": return UserPreferences.Text("曜黑玻璃", "Obsidian glass");
+                case "LiquidSlideFrost": return UserPreferences.Text("磨砂玻璃", "Frosted glass");
+                case "LiquidSlidePanel": return UserPreferences.Text("材质工作台", "Material studio");
+                case "LiquidSlideOpen": return UserPreferences.Text("打开面板", "Open panel");
+                case "LiquidSlideShape": return UserPreferences.Text("图形调整", "Shape tools");
+                case "LiquidSlideShadow": return UserPreferences.Text("添加阴影", "Add shadow");
+                case "LiquidSlideOutline": return UserPreferences.Text("去除框线", "Remove outline");
+                case "LiquidSlideHelp": return UserPreferences.Text("帮助", "Help");
+                case "LiquidSlideAbout": return UserPreferences.Text("关于", "About");
+                case "LiquidSlidePreferences": return UserPreferences.Text("偏好设置", "Preferences");
+                case "LiquidSlideShortcutsGroup": return UserPreferences.Text("我的快捷预设", "My preset shortcuts");
+                case "LiquidSlideShortcuts": return UserPreferences.Text("新增快捷预设", "New shortcuts");
+                default: return "LiquidSlide";
+            }
+        }
+        public string GetRibbonTip(Office.IRibbonControl control) => GetRibbonLabel(control);
+        public string GetRibbonSuperTip(Office.IRibbonControl control) => control.Id == "LiquidSlideShortcuts" ? UserPreferences.Text("新增预设可在此直接应用；重新启动 PowerPoint 后显示为独立快捷按钮。", "Apply newly pinned presets here. Restart PowerPoint to display their individual shortcut buttons.") : UserPreferences.Text("在当前 PowerPoint 窗口操作。选择一个可填充图形后应用材质或图形调整。", "Works in the current PowerPoint window. Select a fillable shape to apply a material or shape adjustment.");
 
         public object GetRibbonImage(Office.IRibbonControl control) => RibbonImages.Get(control.Tag);
 

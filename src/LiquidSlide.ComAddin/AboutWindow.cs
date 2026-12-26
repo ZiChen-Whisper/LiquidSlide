@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 namespace LiquidSlide.ComAddin
 {
@@ -44,6 +45,8 @@ namespace LiquidSlide.ComAddin
         private readonly RoundedPanel updatePanel;
         private readonly FlowLayoutPanel updateStack;
         private readonly UpdateTextScroller updateText;
+        private readonly Label updateStatus;
+        private readonly Dictionary<Control, Tuple<Color, Color>> lightColors = new Dictionary<Control, Tuple<Color, Color>>();
         private readonly RoundedButton checkUpdates;
         internal static void ShowAbout()
         {
@@ -60,7 +63,7 @@ namespace LiquidSlide.ComAddin
         private AboutWindow()
         {
             SuspendLayout();
-            Text = "关于 LiquidSlide";
+            Text = UserPreferences.Text("关于 LiquidSlide", "About LiquidSlide");
             AutoScaleDimensions = new SizeF(96f, 96f);
             AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = Color.White;
@@ -72,31 +75,44 @@ namespace LiquidSlide.ComAddin
             content = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(28, 20, 28, 14), BackColor = Color.White };
             var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 58, ColumnCount = 3, RowCount = 1, Padding = new Padding(28, 10, 28, 16), BackColor = Color.White };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90f));
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 122f));
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 98f));
             footer.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
             Controls.Add(content);
             Controls.Add(footer);
             content.ClientSizeChanged += (_, __) => ResizeContent();
             AddText(content, "LiquidSlide", 25f);
-            AddText(content, "Liquid Glass for PowerPoint · " + typeof(AboutWindow).Assembly.GetName().Version.ToString(3) + " · x64", 8.5f);
-            AddText(content, "为 PowerPoint 图形生成液态玻璃材质。\n作者：ZiChen-Whisper · 开源许可：MIT", 9f);
+            AddText(content, UserPreferences.Text("为 PowerPoint 图形生成液态玻璃材质。", "Liquid glass materials for PowerPoint shapes."), 9f);
+            content.Controls.Add(CreateMetadataPanel(UserPreferences.Text("版本与运行环境", "Version and runtime"),
+                UserPreferences.Text("当前版本", "Version"), typeof(AboutWindow).Assembly.GetName().Version.ToString(3),
+                UserPreferences.Text("适用软件", "Application"), "Microsoft PowerPoint",
+                UserPreferences.Text("处理器架构", "Architecture"), "Windows · x64"));
+            content.Controls.Add(CreateMetadataPanel(UserPreferences.Text("作者与许可证", "Author and license"),
+                UserPreferences.Text("作者", "Author"), "ZiChen-Whisper",
+                UserPreferences.Text("开源许可", "License"), "MIT"));
             content.Controls.Add(CreateResourcesPanel());
-            AddText(content, "使用 React、React DOM 与 Microsoft WebView2。\n由 GPT-6 Astra 辅助开发。完整许可证随安装包分发。", 8.5f);
+            content.Controls.Add(CreateMetadataPanel(UserPreferences.Text("依赖与开源致谢", "Dependencies and credits"),
+                UserPreferences.Text("界面框架", "UI framework"), "React · React DOM",
+                UserPreferences.Text("浏览器运行时", "Browser runtime"), "Microsoft WebView2",
+                UserPreferences.Text("材质技术", "Material technology"), "Liquid DOM · Andrew Prifer · MIT",
+                UserPreferences.Text("辅助开发", "Development assistance"), "GPT-6 Astra",
+                UserPreferences.Text("许可文件", "License files"), UserPreferences.Text("完整许可证随安装包分发。", "Full licenses are included with the installer.")));
 
             updatePanel = new RoundedPanel { Radius = 10, BackColor = Color.FromArgb(247, 246, 252), Padding = new Padding(12, 8, 12, 8), Margin = new Padding(0, 8, 0, 2), Height = 45 };
             updateStack = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Color.Transparent, Padding = new Padding(0), Margin = new Padding(0) };
             updatePanel.Controls.Add(updateStack);
-            AddText(updateStack, "版本更新内容", 10.5f);
-            updateText = new UpdateTextScroller { Message = ReleaseNotes, ForeColor = Color.FromArgb(84, 84, 96), Font = new Font("Microsoft YaHei UI", 8.5f), Margin = new Padding(0, 0, 0, 2) };
+            AddText(updateStack, UserPreferences.Text("版本更新内容", "Release notes"), 10.5f);
+            updateText = new UpdateTextScroller { Message = (UserPreferences.Language == "en" ? "Approved release notes (Chinese source):\n" : "") + ReleaseNotes, ForeColor = Color.FromArgb(84, 84, 96), Font = new Font("Microsoft YaHei UI", 8.5f), Margin = new Padding(0, 0, 0, 2) };
             updateStack.Controls.Add(updateText);
             content.Controls.Add(updatePanel);
+            updateStatus = new Label { AutoSize = true, Text = "", ForeColor = Color.FromArgb(99, 91, 162), Margin = new Padding(0, 8, 0, 4) };
+            content.Controls.Add(updateStatus);
 
-            checkUpdates = CreateActionButton("检查更新");
+            checkUpdates = CreateActionButton(UserPreferences.Text("检查更新", "Check updates"));
             checkUpdates.Dock = DockStyle.Fill;
             checkUpdates.Margin = new Padding(0);
             checkUpdates.Click += CheckForUpdates;
-            var close = CreateActionButton("关闭");
+            var close = CreateActionButton(UserPreferences.Text("关闭", "Close"));
             close.Dock = DockStyle.Fill;
             close.DialogResult = DialogResult.Cancel;
             close.Margin = new Padding(8, 0, 0, 0);
@@ -106,6 +122,57 @@ namespace LiquidSlide.ComAddin
             ClientSize = new Size(620, 450);
             ResumeLayout(true);
             ResizeWindowToContent();
+            CaptureLightColors(this);
+            ApplyTheme(this);
+            SystemEvents.UserPreferenceChanged += SystemPreferenceChanged;
+            UserPreferences.Changed += RefreshTheme;
+        }
+
+        private void SystemPreferenceChanged(object sender, UserPreferenceChangedEventArgs args)
+        {
+            if (UserPreferences.Theme == "auto") RefreshTheme();
+        }
+        private void RefreshTheme()
+        {
+            if (IsDisposed || Disposing || !IsHandleCreated) return;
+            if (InvokeRequired)
+            {
+                try { BeginInvoke(new Action(RefreshTheme)); } catch (InvalidOperationException) { }
+                return;
+            }
+            ApplyTheme(this);
+            Invalidate(true);
+        }
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                SystemEvents.UserPreferenceChanged -= SystemPreferenceChanged;
+                UserPreferences.Changed -= RefreshTheme;
+            }
+            base.Dispose(disposing);
+        }
+
+        private void CaptureLightColors(Control root)
+        {
+            lightColors[root] = Tuple.Create(root.BackColor, root.ForeColor);
+            foreach (Control child in root.Controls) CaptureLightColors(child);
+        }
+        private void ApplyTheme(Control root)
+        {
+            if (!lightColors.TryGetValue(root, out var original))
+            {
+                original = Tuple.Create(root.BackColor, root.ForeColor);
+                lightColors[root] = original;
+            }
+            var dark = UserPreferences.Dark;
+            if (root is RoundedButton) { root.BackColor = dark ? Color.FromArgb(103, 91, 155) : Color.FromArgb(54, 54, 79); root.ForeColor = Color.White; }
+            else if (root is LinkLabel link) { link.LinkColor = dark ? Color.FromArgb(188, 172, 255) : Color.FromArgb(99, 91, 162); }
+            else {
+                root.BackColor = original.Item1 == Color.Transparent ? Color.Transparent : dark ? (root is RoundedPanel ? Color.FromArgb(41, 40, 55) : Color.FromArgb(28, 27, 37)) : original.Item1;
+                root.ForeColor = dark ? Color.FromArgb(235, 232, 245) : original.Item2;
+            }
+            foreach (Control child in root.Controls) ApplyTheme(child);
         }
 
         private static HttpClient CreateHttpClient()
@@ -167,6 +234,23 @@ namespace LiquidSlide.ComAddin
                 else if (child is RoundedPanel panel)
                 {
                     panel.Width = Math.Max(1, width - panel.Margin.Horizontal);
+                    if (panel.Tag is FlowLayoutPanel metadata)
+                    {
+                        var innerWidth = Math.Max(1, panel.ClientSize.Width - panel.Padding.Horizontal);
+                        metadata.Width = innerWidth;
+                        foreach (Control item in metadata.Controls)
+                        {
+                            if (item is Label heading) heading.MaximumSize = new Size(innerWidth, 0);
+                            if (item is TableLayoutPanel table)
+                            {
+                                table.Width = innerWidth;
+                                var valueWidth = Math.Max(1, innerWidth - (int)table.ColumnStyles[0].Width);
+                                foreach (Control cell in table.Controls) if (table.GetColumn(cell) == 1) cell.MaximumSize = new Size(valueWidth, 0);
+                            }
+                        }
+                        metadata.PerformLayout();
+                        panel.Height = metadata.GetPreferredSize(new Size(innerWidth, 0)).Height + panel.Padding.Vertical;
+                    }
                     if (panel == updatePanel)
                     {
                         var innerWidth = Math.Max(1, updatePanel.ClientSize.Width - updatePanel.Padding.Horizontal);
@@ -182,12 +266,31 @@ namespace LiquidSlide.ComAddin
             content.PerformLayout();
         }
 
+        private static RoundedPanel CreateMetadataPanel(string title, params string[] entries)
+        {
+            var panel = new RoundedPanel { Radius = 12, BackColor = Color.FromArgb(250, 249, 253), Padding = new Padding(13, 10, 13, 10), Margin = new Padding(0, 8, 0, 2) };
+            var stack = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Color.Transparent, Margin = new Padding(0) };
+            panel.Controls.Add(stack);
+            AddText(stack, title, 10.5f);
+            var table = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, RowCount = entries.Length / 2, BackColor = Color.Transparent, Margin = new Padding(0), Padding = new Padding(0) };
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, UserPreferences.Language == "en" ? 162f : 118f));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            for (var i = 0; i < entries.Length; i += 2)
+            {
+                table.Controls.Add(new Label { Text = entries[i], AutoSize = true, ForeColor = Color.FromArgb(114, 110, 133), Margin = new Padding(0, 4, 12, 4) }, 0, i / 2);
+                table.Controls.Add(new Label { Text = entries[i + 1], AutoSize = true, ForeColor = Color.FromArgb(54, 54, 79), Margin = new Padding(0, 4, 0, 4) }, 1, i / 2);
+            }
+            stack.Controls.Add(table);
+            panel.Tag = stack;
+            return panel;
+        }
+
         private static RoundedPanel CreateResourcesPanel()
         {
             var panel = new RoundedPanel
             {
                 Radius = 12,
-                Height = 154,
+                Height = 132,
                 BackColor = Color.FromArgb(250, 249, 253),
                 Padding = new Padding(13, 8, 13, 8),
                 Margin = new Padding(0, 8, 0, 2)
@@ -202,11 +305,11 @@ namespace LiquidSlide.ComAddin
                 Margin = new Padding(0)
             };
             panel.Controls.Add(links);
-            AddText(links, "资源与支持", 10.5f);
-            AddLinkRow(links, "官方网站", "https://liquidslide.zichenzou.chatgpt.site/", "官方文档", OfficialDocsUrl);
-            AddLink(links, "GitHub 项目仓库", "https://github.com/ZiChen-Whisper/LiquidSlide");
-            AddLinkRow(links, "作者主页", "https://github.com/ZiChen-Whisper", "问题反馈与联系", "https://github.com/ZiChen-Whisper/LiquidSlide/issues");
-            AddText(links, "开源致谢 · Liquid DOM · Andrew Prifer · MIT", 8.5f);
+            AddText(links, UserPreferences.Text("资源与支持", "Resources and support"), 10.5f);
+            AddLinkRow(links, UserPreferences.Text("官方网站", "Official website"), "https://liquidslide.zichenzou.chatgpt.site/", UserPreferences.Text("官方文档", "Documentation"), OfficialDocsUrl);
+            AddLink(links, UserPreferences.Text("GitHub 项目仓库", "GitHub repository"), "https://github.com/ZiChen-Whisper/LiquidSlide");
+            AddLinkRow(links, UserPreferences.Text("作者主页", "Author"), "https://github.com/ZiChen-Whisper", UserPreferences.Text("问题反馈与联系", "Feedback and contact"), "https://github.com/ZiChen-Whisper/LiquidSlide/issues");
+
             return panel;
         }
 
@@ -228,35 +331,35 @@ namespace LiquidSlide.ComAddin
         private async void CheckForUpdates(object sender, EventArgs args)
         {
             checkUpdates.Enabled = false;
-            checkUpdates.Text = "检查中…";
-            updateText.Message = "正在检查最新版本…";
+            checkUpdates.Text = UserPreferences.Text("检查中…", "Checking…");
+            updateStatus.Text = UserPreferences.Text("正在检查最新版本…", "Checking the latest version…");
             ResizeContent();
             try
             {
                 var latestVersion = await FetchLatestVersion();
                 var currentVersion = typeof(AboutWindow).Assembly.GetName().Version ?? new Version(0, 0);
                 if (IsDisposed || Disposing) return;
-                updateText.Message = latestVersion != null && latestVersion > currentVersion
-                    ? "发现新版本 " + latestVersion.ToString(3) + "，请前往 GitHub 项目仓库下载。"
-                    : "当前已是最新版本（" + currentVersion.ToString(3) + "）。";
+                updateStatus.Text = latestVersion != null && latestVersion > currentVersion
+                    ? UserPreferences.Text("发现新版本 ", "New version available: ") + latestVersion.ToString(3) + UserPreferences.Text("，请前往 GitHub 项目仓库下载。", ". Download it from the GitHub repository.")
+                    : UserPreferences.Text("当前已是最新版本（", "You have the latest version (") + currentVersion.ToString(3) + UserPreferences.Text("）。", ").");
             }
             catch (TaskCanceledException)
             {
-                if (!IsDisposed && !Disposing) updateText.Message = "检查超时，请检查网络后重试。";
+                if (!IsDisposed && !Disposing) updateStatus.Text = UserPreferences.Text("检查超时，请检查网络后重试。", "The check timed out. Check your connection and retry.");
             }
             catch (HttpRequestException)
             {
-                if (!IsDisposed && !Disposing) updateText.Message = "无法连接 GitHub，请检查网络后重试。";
+                if (!IsDisposed && !Disposing) updateStatus.Text = UserPreferences.Text("无法连接 GitHub，请检查网络后重试。", "Cannot connect to GitHub. Check your connection and retry.");
             }
             catch (Exception error)
             {
-                if (!IsDisposed && !Disposing) updateText.Message = "检查失败：" + error.Message;
+                if (!IsDisposed && !Disposing) updateStatus.Text = UserPreferences.Text("检查失败：", "Update check failed: ") + error.Message;
             }
             finally
             {
                 if (!IsDisposed && !Disposing)
                 {
-                    checkUpdates.Text = "检查更新";
+                    checkUpdates.Text = UserPreferences.Text("检查更新", "Check updates");
                     checkUpdates.Enabled = true;
                     ResizeContent();
                 }
@@ -312,7 +415,7 @@ namespace LiquidSlide.ComAddin
             var link = new LinkLabel { Text = text, AutoSize = true, LinkColor = Color.FromArgb(99, 91, 162), Margin = new Padding(0, 2, 0, 3), Cursor = Cursors.Hand };
             link.LinkClicked += (_, __) => {
                 try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
-                catch (Exception error) { MessageBox.Show(error.Message, "无法打开链接", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+                catch (Exception error) { MessageBox.Show(error.Message, UserPreferences.Text("无法打开链接", "Cannot open link"), MessageBoxButtons.OK, MessageBoxIcon.Information); }
             };
             parent.Controls.Add(link);
         }
@@ -404,7 +507,7 @@ namespace LiquidSlide.ComAddin
                     messageLabel.MaximumSize = new Size(textWidth, 0);
                     var preferredHeight = Math.Max(Font.Height, messageLabel.GetPreferredSize(new Size(textWidth, 0)).Height);
                     contentHeight = preferredHeight + verticalPadding;
-                    var maxVisibleHeight = Math.Max(Font.Height + verticalPadding, Font.Height * 3 + verticalPadding);
+                    var maxVisibleHeight = Math.Max(Font.Height + verticalPadding, Font.Height * 8 + verticalPadding);
                     var targetHeight = Math.Min(maxVisibleHeight, contentHeight);
                     if (Height != targetHeight) Height = targetHeight;
                     messageLabel.Width = textWidth;
@@ -540,7 +643,7 @@ namespace LiquidSlide.ComAddin
                 // Keep the pixels outside the anti-aliased fill deterministic;
                 // the native Button background otherwise leaks as black corner
                 // blocks on some Office/DPI combinations.
-                e.Graphics.Clear(Color.White);
+                e.Graphics.Clear(Parent?.BackColor ?? Color.White);
             }
 
             protected override void OnPaint(PaintEventArgs e)
@@ -548,7 +651,7 @@ namespace LiquidSlide.ComAddin
                 // Paint the whole backing surface first. This prevents the
                 // button's native background from leaking through the curved
                 // corners on high-DPI displays.
-                e.Graphics.Clear(Color.White);
+                e.Graphics.Clear(Parent?.BackColor ?? Color.White);
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 e.Graphics.CompositingQuality = CompositingQuality.HighQuality;
                 e.Graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;

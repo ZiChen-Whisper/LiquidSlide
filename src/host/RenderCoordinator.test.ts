@@ -22,6 +22,14 @@ describe("render transactions", () => {
     expect(renderer.render).toHaveBeenCalledTimes(1);
     expect(host.applyFill).not.toHaveBeenCalled();
   });
+  it("preserves the COM selection's contour when rendering and applying a freeform", async () => {
+    const { coordinator, host, renderer } = setup();
+    const custom = { ...shape, shapeMode: "custom" as const, maskBase64: "data:image/svg+xml;base64,PHN2Zy8+" };
+    host.inspectSelection.mockResolvedValue({ shape: custom, savedSettings: null });
+    await coordinator.run(cloneSettings(), true, () => true);
+    expect(renderer.render).toHaveBeenCalledWith(expect.objectContaining({ shape: custom, slideImageBase64: "background" }));
+    expect(host.applyFill).toHaveBeenCalledWith(custom, "png", expect.objectContaining({ shapeMode: "custom" }));
+  });
   it("writes only when the scene changes, but explicit apply always writes", async () => {
     const { coordinator, host } = setup();
     await coordinator.run(cloneSettings(), true, () => true);

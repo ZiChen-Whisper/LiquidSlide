@@ -23,6 +23,8 @@ describe("WebGPU output coordinate contract", () => {
     const createTexture = vi.fn((descriptor) => ({ ...descriptor, destroy() {} }));
     const device = {
       createTexture,
+      pushErrorScope: vi.fn(),
+      popErrorScope: async () => null,
       createBuffer: ({ size }: { size: number }) => ({
         mapAsync: async () => {}, getMappedRange: () => new ArrayBuffer(size), unmap() {}, destroy() {}
       }),

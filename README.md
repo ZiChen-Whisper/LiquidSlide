@@ -4,9 +4,11 @@
 
 **给 PowerPoint 图形加上一层会折射背景的玻璃。**
 
-LiquidSlide 是面向 Windows 桌面版 PowerPoint 的开源加载项。选中一个可填充的自选图形或自由曲线，选择材质并应用，它会把图形下方的画面渲染为玻璃填充；原图形及其文字仍留在幻灯片中。
+LiquidSlide 是 Windows 桌面版 PowerPoint 的开源加载项。选中一个可填充的自选图形或自由曲线，选择材质并应用，它会把图形下方的画面渲染为玻璃填充。原图形及其文字仍留在幻灯片中。
 
-[下载 Windows 安装包](https://github.com/ZiChen-Whisper/LiquidSlide/releases/latest) · [在线体验材质](https://liquidslide.zichenzou.chatgpt.site/#materials) · [查看更新记录](https://my.feishu.cn/wiki/TcfsweHDViQZCIkNJ9qcKEtWnpf?from=from_copylink) · [反馈问题](https://github.com/ZiChen-Whisper/LiquidSlide/issues)
+[下载 Windows x64 版 1.1.0](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/LiquidSlide-1.1.0-windows-x64-setup.exe) · [在线体验材质](https://liquidslide.zichenzou.chatgpt.site/#materials) · [查看更新记录](https://my.feishu.cn/wiki/TcfsweHDViQZCIkNJ9qcKEtWnpf?from=from_copylink) · [反馈问题](https://github.com/ZiChen-Whisper/LiquidSlide/issues)
+
+**Windows 1.1.0** 修复了安装路径含空格时 PowerPoint 可能无法加载插件并报错 `0x80070002` 的问题。本次重新发布的安装包与原修复版完全一致。[下载 SHA-256 校验文件](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/SHA256SUMS.txt) · [安装问题排查](docs/com-activation-0x80070002.md)
 
 ## <img src="assets/readme/sections/effect-banner.svg" width="100%" alt="在 PowerPoint 里是什么效果" />
 
@@ -27,13 +29,13 @@ LiquidSlide 是面向 Windows 桌面版 PowerPoint 的开源加载项。选中�
 
 ## <img src="assets/readme/sections/first-glass-banner.svg" width="100%" alt="三步完成第一块玻璃" />
 
-1. 从 [Releases](https://github.com/ZiChen-Whisper/LiquidSlide/releases/latest) 下载 Windows x64 安装包。保存演示文稿、关闭 PowerPoint，再运行安装程序。
+1. 从 [Releases](https://github.com/ZiChen-Whisper/LiquidSlide/releases/tag/v1.1.0) 下载 Windows x64 安装包。保存演示文稿、关闭 PowerPoint，再运行安装程序。
 2. 重新打开 PowerPoint，**单选一个可填充的自选图形或自由曲线**。在顶部 **LiquidSlide** 选项卡中直接点击四种材质之一，即可快速应用。
 3. 想先看效果或微调参数时，点击 **打开面板**，选择材质并切换到 **真实** 预览，最后点击 **应用效果**。
 
 安装按当前 Windows 用户进行，无需管理员权限。安装包不自动安装系统前置组件，且目前未进行代码签名。升级或卸载前也请先关闭 PowerPoint。
 
-> **需要的环境**：Windows x64、64 位桌面版 PowerPoint、.NET Framework 4.8、Microsoft Edge WebView2 Evergreen Runtime，以及支持 WebGPU 的显卡与驱动。目标宿主为 PowerPoint 2019 x64；其他 Office 版本和干净环境尚未全面验证。32 位 Office 与 macOS 不在当前支持范围。
+> **系统要求**　Windows x64、64 位桌面版 PowerPoint、.NET Framework 4.8、Microsoft Edge WebView2 Evergreen Runtime，以及支持 WebGPU 的显卡与驱动。目标宿主为 PowerPoint 2019 x64。暂不支持 32 位 Office，其他 Office 版本和全新系统环境尚未全面验证。
 
 ## <img src="assets/readme/sections/mechanism-banner.svg" width="100%" alt="它怎样工作" />
 

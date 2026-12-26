@@ -4,9 +4,11 @@
 
 **Add a layer of glass that refracts the background to PowerPoint shapes.**
 
-LiquidSlide is an open-source add-in for the Windows desktop version of PowerPoint. Select one fillable AutoShape or freeform shape, choose a material, and apply it. LiquidSlide renders the slide content behind the shape as a glass image fill. The original shape and its text remain on the slide.
+LiquidSlide is an open-source add-in for desktop PowerPoint on Windows. Select one fillable AutoShape or freeform shape, choose a material, and apply it. LiquidSlide renders the slide content behind the shape as a glass image fill. The original shape and its text remain on the slide.
 
-[Download for Windows](https://github.com/ZiChen-Whisper/LiquidSlide/releases/latest) · [Try the materials online](https://liquidslide.zichenzou.chatgpt.site/#materials) · [Changelog (Chinese)](https://my.feishu.cn/wiki/TcfsweHDViQZCIkNJ9qcKEtWnpf?from=from_copylink) · [Report an issue](https://github.com/ZiChen-Whisper/LiquidSlide/issues)
+[Download 1.1.0 for Windows x64](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/LiquidSlide-1.1.0-windows-x64-setup.exe) · [Try the materials online](https://liquidslide.zichenzou.chatgpt.site/#materials) · [Changelog (Chinese)](https://my.feishu.cn/wiki/TcfsweHDViQZCIkNJ9qcKEtWnpf?from=from_copylink) · [Report an issue](https://github.com/ZiChen-Whisper/LiquidSlide/issues)
+
+**Windows 1.1.0** fixes a problem that could prevent PowerPoint from loading the add-in with error `0x80070002` when the installation path contained spaces. This release restores the original fixed installer. [Download SHA-256 checksum](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/SHA256SUMS.txt) · [Troubleshooting (Chinese)](docs/com-activation-0x80070002.md)
 
 ## <img src="assets/readme/en/sections/effect-banner.svg" width="100%" alt="See it in PowerPoint" />
 
@@ -27,13 +29,13 @@ These four materials are adjustable presets. The pane also exposes refraction, b
 
 ## <img src="assets/readme/en/sections/first-glass-banner.svg" width="100%" alt="Make your first glass shape" />
 
-1. Download the Windows x64 installer from [Releases](https://github.com/ZiChen-Whisper/LiquidSlide/releases/latest). Save your presentation, close PowerPoint, and run the installer.
+1. Download the Windows x64 installer from [Releases](https://github.com/ZiChen-Whisper/LiquidSlide/releases/tag/v1.1.0). Save your presentation, close PowerPoint, and run the installer.
 2. Reopen PowerPoint and **select exactly one fillable AutoShape or freeform shape**. In the **LiquidSlide** ribbon tab, click one of the four material buttons to apply it quickly.
 3. To preview or fine-tune the result first, click **打开面板** (Open Panel), choose a material, switch to **真实** (Real) preview, then click **应用效果** (Apply Effect).
 
 Installation is per Windows user and does not require administrator privileges. The installer does not install system prerequisites automatically and is not currently code signed. Close PowerPoint before upgrading or uninstalling as well.
 
-> **Requirements:** Windows x64, 64-bit desktop PowerPoint, .NET Framework 4.8, Microsoft Edge WebView2 Evergreen Runtime, and a WebGPU-capable GPU and driver. The target host is PowerPoint 2019 x64. Other Office versions and clean-machine setups have not been fully verified. 32-bit Office and macOS are currently unsupported.
+> **Requirements:** Windows x64, 64-bit desktop PowerPoint, .NET Framework 4.8, Microsoft Edge WebView2 Evergreen Runtime, and a WebGPU-capable GPU and driver. The target host is PowerPoint 2019 x64. Other Office versions and clean-machine setups have not been fully verified. 32-bit Office is unsupported.
 
 ## <img src="assets/readme/en/sections/mechanism-banner.svg" width="100%" alt="How it works" />
 
