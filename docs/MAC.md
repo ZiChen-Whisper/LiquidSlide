@@ -1,29 +1,20 @@
 # LiquidSlide for Mac 1.1.0
 
-[English](#installation-and-use-in-english) · [回到项目首页](../README.md)
+[English](#installation-and-use-in-english) · [项目首页](https://github.com/ZiChen-Whisper/LiquidSlide)
 
-**今后只维护 Mac 版。** 当前公开的 Mac 版本为 1.1.0（构建 195）。GitHub 上的 [v1.1.0](https://github.com/ZiChen-Whisper/LiquidSlide/releases/tag/v1.1.0) 是 Windows 历史版。要体验原生工作台，请使用主分支的源码。
+**Mac 1.1.0（构建 195）**　[下载安装包](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/LiquidSlide-Mac-1.1.0.zip) · [下载校验文件](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/LiquidSlide-Mac-1.1.0.zip.sha256) · [对应源码](https://github.com/ZiChen-Whisper/LiquidSlide/tree/50ff7ceea52f9847ec45fc35c273a0bc11918537)
 
-## 从源码构建
+## 下载与准备
 
-原生工作台需要 macOS 26 或更高版本。请准备包含 macOS 26 或更新 SDK 的 Xcode、Node.js（建议 22.12 或更高版本）和支持 PowerPointApi 1.8、SharedRuntime 1.1 与 WebGPU 的桌面版 PowerPoint。
+- 需要 macOS 26 或更高版本、Node.js 20 或更高版本，以及支持 PowerPointApi 1.8、SharedRuntime 1.1 和 WebGPU 的桌面版 PowerPoint。安装已打包的版本无需 Xcode。
+- 下载 `LiquidSlide-Mac-1.1.0.zip` 并解压。发布页底部的 **Source code** 是 Windows 历史源码，请选择上方的 Mac ZIP。
+- 工作台使用本地签名，未经 Apple 公证。macOS 可能限制首次打开。也可以按下方说明在本机从源码构建。
 
-```sh
-git clone https://github.com/ZiChen-Whisper/LiquidSlide.git
-cd LiquidSlide
-npm ci
-npm run package:mac
-cd release-output
-shasum -a 256 -c LiquidSlide-Mac-1.1.0.zip.sha256
-```
-
-构建过程只生成安装包。解压 `LiquidSlide-Mac-1.1.0.zip`，后续步骤都在解压后的 `LiquidSlide-Mac` 目录中进行。请使用包内的示例文稿，打包脚本已将它与当前版本的加载项关联。
-
-如已有构建好的安装包，可直接进行下一步。安装时需要 Node.js 20 或更高版本，无需 Xcode。
+如需验证文件，请将 ZIP 和校验文件放在同一个目录，在该目录中运行 `shasum -a 256 -c LiquidSlide-Mac-1.1.0.zip.sha256`。
 
 ## 安装和首次打开
 
-1. 双击 Install.command。安装使用当前用户的登录钥匙串，首次会要求用触控 ID 或系统密码批准 localhost 的 HTTPS 证书。
+1. 在解压后的 `LiquidSlide-Mac` 目录中双击 `Install.command`。安装使用当前用户的登录钥匙串，首次会要求用触控 ID 或系统密码批准 localhost 的 HTTPS 证书。
 2. PowerPoint 首次加载随包的 LiquidSlideNative.ppam 时，请为该加载项选择“启用宏”。安装还可能提示允许本地服务控制 PowerPoint。
 3. 打开随包提供的 LiquidSlide-Mac.pptx。它包含四种材质的实机样例，也能用于首次加载插件。进入顶部的 **LiquidSlide** 选项卡，点击 **打开工作台**。在 macOS 26 及以上，工作台会尝试把当前 PowerPoint 编辑窗口排在左侧，面板停靠在右侧。
 4. 在自己的文稿中单选一个图形。点击功能区或工作台中的材质会立即应用。拖动参数可以预览，点击 **应用效果** 后才会写入幻灯片。第一次从尚未连接的文稿使用功能区时，可允许 LiquidSlide 使用 macOS 辅助功能，以后自动连接并继续刚才的命令。也可以手动点击 **开始 → 连接 LiquidSlide**。
@@ -64,11 +55,26 @@ Mac 工作台的预览、参数、个人预设与偏好设置使用 SwiftUI，�
 
 对比手柄使用透明的原生液态玻璃。鼠标移到分界线上时手柄会放大，按下时略微收紧。快捷键缩放、复位和高级设置中的预览收放都有过渡动画，拖动和捏合时画面跟随手势。开启 macOS 的“减少动态效果”后，工作台会停用自定义位移动画。开启“降低透明度”或“增强对比度”后，手柄改用深色实底，方便看清箭头。
 
+## 从源码构建
+
+原生工作台需要 macOS 26 或更高版本。请准备包含 macOS 26 或更新 SDK 的 Xcode、Node.js（建议 22.12 或更高版本）和支持 PowerPointApi 1.8、SharedRuntime 1.1 与 WebGPU 的桌面版 PowerPoint。
+
+```sh
+git clone https://github.com/ZiChen-Whisper/LiquidSlide.git
+cd LiquidSlide
+npm ci
+npm run package:mac
+cd release-output
+shasum -a 256 -c LiquidSlide-Mac-1.1.0.zip.sha256
+```
+
+构建完成后，解压 `LiquidSlide-Mac-1.1.0.zip`，按照上方的安装步骤操作。请使用包内已与该版加载项关联的示例文稿。
+
 ## 开发与调试
 
 仅编译网页部分可运行 `npm run build:mac`。在本机调试时也可从仓库根目录运行 `npm run install:mac`，它会重建网页、安装并重启本地服务，还会关闭旧工作台。请先保存未应用的调整。安装后可在自己的文稿中点击 **开始 → 连接 LiquidSlide**。根目录的 `npm start` 只用于历史 Windows 版。
 
-正常构建使用随源码提供的 `macos/native/LiquidSlideNative.ppam`。如果更改了 VBA 源码，按[构建文档](RELEASING.md)重新生成该文件后再打包。
+正常构建使用随源码提供的 `macos/native/LiquidSlideNative.ppam`。如果更改了 VBA 源码，按[构建文档](https://github.com/ZiChen-Whisper/LiquidSlide/blob/master/docs/RELEASING.md)重新生成该文件后再打包。
 
 ## 签名与对外分发
 
@@ -87,22 +93,11 @@ Mac 工作台的预览、参数、个人预设与偏好设置使用 SwiftUI，�
 
 ## Installation and use in English
 
-**Only the Mac version is maintained.** Use the default branch for Mac 1.1.0 (build 195). The GitHub release tagged `v1.1.0` contains the archived Windows version.
+**Mac 1.1.0 (build 195)** · [Download the ZIP](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/LiquidSlide-Mac-1.1.0.zip) · [SHA-256](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/LiquidSlide-Mac-1.1.0.zip.sha256) · [Source snapshot](https://github.com/ZiChen-Whisper/LiquidSlide/tree/50ff7ceea52f9847ec45fc35c273a0bc11918537)
 
-### Build the Mac package
+Use macOS 26 or later, Node.js 20 or later and desktop PowerPoint with PowerPointApi 1.8, SharedRuntime 1.1 and WebGPU support. Installing the ZIP does not require Xcode. The app uses an ad hoc signature and has not been notarized by Apple. macOS may block the first launch.
 
-Use macOS 26 or later, Xcode with the macOS 26 SDK or newer, and desktop PowerPoint with PowerPointApi 1.8, SharedRuntime 1.1 and WebGPU support. We recommend Node.js 22.12 or later for development.
-
-```sh
-git clone https://github.com/ZiChen-Whisper/LiquidSlide.git
-cd LiquidSlide
-npm ci
-npm run package:mac
-cd release-output
-shasum -a 256 -c LiquidSlide-Mac-1.1.0.zip.sha256
-```
-
-Extract `LiquidSlide-Mac-1.1.0.zip`. Building the ZIP does not install the add-in. The default build uses an ad hoc signature for local use. Installing a built package requires Node.js 20 or later but does not require Xcode.
+Download and extract `LiquidSlide-Mac-1.1.0.zip`. GitHub’s automatic **Source code** archives on this release contain the Windows source. To verify the Mac ZIP, save the checksum file alongside it and run `shasum -a 256 -c LiquidSlide-Mac-1.1.0.zip.sha256` in that folder.
 
 ### Install and connect
 
@@ -121,3 +116,18 @@ The fill is static. After moving shapes or changing the background, reapply the 
 ### Uninstall
 
 Run `Uninstall.command` from the extracted package to remove the add-in, its local service and its certificate. The service runs under the current user on `127.0.0.1:39831`. Its files and logs are under `~/Library/Application Support/LiquidSlide`.
+
+### Build the Mac package
+
+Use macOS 26 or later, Xcode with the macOS 26 SDK or newer, and desktop PowerPoint with PowerPointApi 1.8, SharedRuntime 1.1 and WebGPU support. We recommend Node.js 22.12 or later for development.
+
+```sh
+git clone https://github.com/ZiChen-Whisper/LiquidSlide.git
+cd LiquidSlide
+npm ci
+npm run package:mac
+cd release-output
+shasum -a 256 -c LiquidSlide-Mac-1.1.0.zip.sha256
+```
+
+Extract the ZIP and follow the installation steps above. Use the sample presentation from the extracted folder.

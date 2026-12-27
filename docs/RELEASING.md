@@ -1,6 +1,6 @@
 # Building LiquidSlide
 
-Only the Mac version is maintained. The [Windows 1.1.0 release](https://github.com/ZiChen-Whisper/LiquidSlide/releases/tag/v1.1.0) and its tag remain available for existing installations.
+Only the Mac version is maintained. The [1.1.0 release](https://github.com/ZiChen-Whisper/LiquidSlide/releases/tag/v1.1.0) includes the Mac ZIP and its own checksum alongside the original Windows installer and `SHA256SUMS.txt`. GitHub’s automatic source archives follow the original Windows tag. Use the [Mac build 195 source snapshot](https://github.com/ZiChen-Whisper/LiquidSlide/tree/50ff7ceea52f9847ec45fc35c273a0bc11918537) for the Mac code.
 
 ## Mac
 
@@ -17,7 +17,7 @@ npm run package:mac
 
 The packaging script builds the web assets and a universal SwiftUI studio for Apple silicon and Intel. It validates the preview background, binds the example presentation to the installed manifest and writes the ZIP and checksum to `release-output/`. See [the Mac guide](MAC.md#installation-and-use-in-english) for installation and permissions.
 
-A local build uses ad hoc signing. For a notarized distribution, set `LIQUIDSLIDE_SIGN_IDENTITY` to a Developer ID Application identity and `LIQUIDSLIDE_NOTARY_PROFILE` to a configured notarytool keychain profile before packaging. Keep signing files and credentials outside the repository. Leave the Windows release and tag intact when publishing a Mac build.
+A local build uses ad hoc signing. For a notarized distribution, set `LIQUIDSLIDE_SIGN_IDENTITY` to a Developer ID Application identity and `LIQUIDSLIDE_NOTARY_PROFILE` to a configured notarytool keychain profile before packaging. Keep signing files and credentials outside the repository. Preserve the Windows installer, its checksum and the original tag. Use a separate `.zip.sha256` file for each Mac package.
 
 ### Rebuild the PowerPoint ribbon after editing VBA
 

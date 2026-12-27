@@ -7,9 +7,11 @@ LiquidSlide is an open-source PowerPoint add-in. Select a shape to turn the scen
 > [!IMPORTANT]
 > **Only the Mac version is maintained.** All new features, fixes and compatibility updates are for Mac. Maintenance of the Windows version has ended. Windows 1.1.0 remains available to download and use.
 
-**Mac** · [Build and install](docs/MAC.md#installation-and-use-in-english) · [Studio source](macos/companion/) · [Report an issue](https://github.com/ZiChen-Whisper/LiquidSlide/issues)
+**Mac** · [Download 1.1.0 (ZIP)](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/LiquidSlide-Mac-1.1.0.zip) · [Installation guide](docs/MAC.md#installation-and-use-in-english) · [SHA-256](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/LiquidSlide-Mac-1.1.0.zip.sha256) · [Studio source](macos/companion/) · [Report an issue](https://github.com/ZiChen-Whisper/LiquidSlide/issues)
 
 **Windows** · [Download the 1.1.0 fix](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/LiquidSlide-1.1.0-windows-x64-setup.exe) · [Checksums and release notes](https://github.com/ZiChen-Whisper/LiquidSlide/releases/tag/v1.1.0) · [Archived source](https://github.com/ZiChen-Whisper/LiquidSlide/tree/v1.1.0)
+
+The Mac installer requires macOS 26 or later, desktop PowerPoint and Node.js 20 or later. You can install it without Xcode. The app uses an ad hoc signature and has not been notarized by Apple, so macOS may block the first launch.
 
 ## <img src="assets/readme/en/sections/effect-banner.svg" width="100%" alt="See it in PowerPoint" />
 
@@ -35,7 +37,7 @@ Start with a finish and adjust blur, thickness, tint and brightness. Save the re
 
 ## <img src="assets/readme/en/sections/first-glass-banner.svg" width="100%" alt="Make your first glass shape" />
 
-1. Follow the [Mac guide](docs/MAC.md#installation-and-use-in-english) to build and install the add-in. Open `LiquidSlide-Mac.pptx` from the built package and choose **LiquidSlide → Open studio**.
+1. [Download the Mac ZIP](https://github.com/ZiChen-Whisper/LiquidSlide/releases/download/v1.1.0/LiquidSlide-Mac-1.1.0.zip), extract it and run `Install.command`. Open `LiquidSlide-Mac.pptx` from the extracted folder and choose **LiquidSlide → Open studio**.
 2. Select a single fillable shape or freeform and click a material to apply it immediately. If the studio is disconnected, choose **Home → Connect LiquidSlide**.
 3. Preview adjustments with the sliders, then click **Apply effect**. After moving a shape or changing the background, apply the effect again or refresh multiple glass shapes from the studio menu.
 
@@ -47,7 +49,7 @@ LiquidSlide reads the outline and the scene underneath the shape locally. WebGPU
 
 ## <img src="assets/readme/en/sections/source-banner.svg" width="100%" alt="Run from source" />
 
-The Mac version is available as source. The native studio requires macOS 26 or later, Xcode with the macOS 26 SDK or newer, and desktop PowerPoint. We recommend Node.js 22.12 or later.
+To build from source, use macOS 26 or later, Xcode with the macOS 26 SDK or newer, and desktop PowerPoint. We recommend Node.js 22.12 or later.
 
 ```sh
 git clone https://github.com/ZiChen-Whisper/LiquidSlide.git
@@ -56,7 +58,7 @@ npm ci
 npm run package:mac
 ```
 
-Unzip `release-output/LiquidSlide-Mac-1.1.0.zip` and run `Install.command` from the extracted folder. See the [Mac guide](docs/MAC.md#installation-and-use-in-english) for the local certificate, macros, automation permissions and removal. The [v1.1.0 release](https://github.com/ZiChen-Whisper/LiquidSlide/releases/tag/v1.1.0) is for Windows only.
+Unzip `release-output/LiquidSlide-Mac-1.1.0.zip` and run `Install.command` from the extracted folder. See the [Mac guide](docs/MAC.md#installation-and-use-in-english) for the local certificate, macros, automation permissions and removal. The [Mac 1.1.0 source snapshot](https://github.com/ZiChen-Whisper/LiquidSlide/tree/50ff7ceea52f9847ec45fc35c273a0bc11918537) contains the code for build 195.
 
 Run `npm run typecheck`, `npm run lint` and `npm test` to check changes. The [build notes](docs/RELEASING.md) also cover the archived Windows version.
 
