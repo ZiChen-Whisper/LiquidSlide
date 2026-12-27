@@ -1,4 +1,10 @@
 const EN: Record<string, string> = {
+  "图形或选区已变化，请重新应用。":"The shape or selection changed. Apply again.",
+  "请在系统设置 → 隐私与安全性 → 自动化中允许 LiquidSlide 的本地服务控制 PowerPoint。":"In System Settings → Privacy & Security → Automation, allow the LiquidSlide service to control PowerPoint.",
+  "无法生成幻灯片背景，请重新读取选区后再试。":"Could not render the slide background. Read the selection again and retry.",
+  "PowerPoint 未能填充图形，请确认已启用 LiquidSlide 原生加载项后重试。":"PowerPoint could not fill the shape. Check that the LiquidSlide native add-in is enabled, then retry.",
+  "PowerPoint 未能添加阴影，请选择一个可填充的图形后重试。":"PowerPoint could not add the shadow. Select a fillable shape and try again.",
+  "并排打开工作台":"Open side-by-side workspace", "浮动工作台暂不可用，可继续使用内嵌面板。":"The floating workspace is unavailable. You can keep working in this pane.",
   "示例背景":"Sample backdrop", "幻灯片背景":"Slide backdrop", "添加阴影":"Add shadow", "去除框线":"Remove outline",
   "删除这个预设？":"Delete this preset?", "确认删除":"Confirm deletion", "取消":"Cancel",
   "检测到旧版宿主或面板，请保存并完全关闭 PowerPoint 后重新安装最新体验版本。":"The host and panel versions differ. Save your work, close PowerPoint completely, and reinstall the latest preview build.",
@@ -13,6 +19,7 @@ const EN: Record<string, string> = {
   "PowerPoint 响应超时，请重新打开面板。":"PowerPoint timed out. Please reopen the panel.", "当前 PowerPoint 面板未提供 WebGPU（navigator.gpu）。":"This PowerPoint panel does not provide WebGPU.",
   "没有找到可用的 WebGPU 图形适配器。":"No WebGPU graphics adapter is available.", "没有读取到图形轮廓，请重新选择图形。":"Could not read the shape contour. Select the shape again.",
   "示例背景加载失败":"Could not load the sample background", "预览渲染失败":"Could not render the preview", "选择颜色":"Choose color",
+  "固定、改名和排序会立即更新「开始」选项卡中的 LiquidSlide 按钮。": "Pinning, renaming and reordering immediately update the LiquidSlide buttons on the Home tab.",
   "新增固定项立即出现在快捷入口；重启 PowerPoint 后显示独立按钮。":"New pins appear in the shortcut menu immediately. Restart PowerPoint to show separate Ribbon buttons.",
   "偏好设置":"Preferences", "返回":"Back", "语言":"Language", "外观":"Appearance", "浅色":"Light", "深色":"Dark", "自动":"Automatic",
   "选择面板和顶部菜单的显示语言。":"Choose the language for the panel and Ribbon.",
@@ -70,7 +77,9 @@ const EN: Record<string, string> = {
 export function translate(text: string): string {
   const trimmed = text.trim();
   if (EN[trimmed]) return EN[trimmed];
+  if (trimmed === "请先选择一个可填充的图形。") return "Select one fillable shape first.";
   const dynamic: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
+    [/^当前选中 (\d+) 个图形，请只保留一个。$/, m => `${m[1]} shapes selected. Keep one selected.`],
     [/^已连接 PowerPoint · (.+)$/, m => `Connected to PowerPoint · ${m[1]}`],
     [/^已读取图形：(.*)$/, m => `Selected shape: ${m[1]}`],
     [/^已更新 · (.*)$/, m => `Updated · ${m[1]}`],

@@ -9,8 +9,8 @@ import { ParameterControl } from "./ParameterControl";
 import { PARAMETER_GROUPS } from "./parameterDefinitions";
 import { useI18n } from "./Preferences";
 
-export function PresetDetails({ item, renderer, onSave, onClose, onDelete }: {
-  item: UserPreset; renderer: LiquidDomRenderer; onSave: (item: UserPreset) => Promise<void>;
+export function PresetDetails({ supportsRibbonPins, liveRibbonPins, item, renderer, onSave, onClose, onDelete }: {
+  supportsRibbonPins: boolean; liveRibbonPins?: boolean; item: UserPreset; renderer: LiquidDomRenderer; onSave: (item: UserPreset) => Promise<void>;
   onClose: () => void; onDelete: () => Promise<void>;
 }) {
   const { t } = useI18n();
@@ -39,9 +39,9 @@ export function PresetDetails({ item, renderer, onSave, onClose, onDelete }: {
         <section className="settings-card"><h2>{t("基本信息")}</h2>
           <label className="field-label">{t("预设名称")}<input maxLength={40} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>
           <label className="field-label">{t("描述")}<textarea maxLength={240} rows={3} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} /></label>
-          <label className="check"><input type="checkbox" checked={Boolean(draft.pinned)} onChange={e => setDraft({ ...draft, pinned: e.target.checked })} />{t("在顶部菜单栏显示快捷按钮")}</label>
+          {supportsRibbonPins && <><label className="check"><input type="checkbox" checked={Boolean(draft.pinned)} onChange={e => setDraft({ ...draft, pinned: e.target.checked })} />{t("在顶部菜单栏显示快捷按钮")}</label>
           <p>{t("快捷按钮直接将此预设应用到当前选中的 PPT 图形。")}</p>
-          <p>{t("新增固定项立即出现在快捷入口；重启 PowerPoint 后显示独立按钮。")}</p>
+          <p>{t(liveRibbonPins ? "固定、改名和排序会立即更新「开始」选项卡中的 LiquidSlide 按钮。" : "新增固定项立即出现在快捷入口；重启 PowerPoint 后显示独立按钮。")}</p></>}
         </section>
         <section className="settings-card"><h2>{t("形状与颜色")}</h2>
           <label className="select-row">{t("示例形状")}<select value={draft.settings.shapeMode} onChange={e => update({ shapeMode: e.target.value as LiquidGlassSettingsV1["shapeMode"] })}><option value="roundedRectangle">{t("圆角矩形")}</option><option value="circle">{t("正圆")}</option><option value="custom">{t("自由轮廓")}</option></select></label>

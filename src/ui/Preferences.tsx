@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ComHostAdapter } from "../host/ComHostAdapter";
+import { createPaneHost } from "../host/paneHost";
 import { translate } from "./translations";
 
 export interface Preferences { language: "zh" | "en"; theme: "light" | "dark" | "auto" }
@@ -10,7 +10,7 @@ function normalize(value: Partial<Preferences>): Preferences {
   return { language: value.language === "en" ? "en" : "zh", theme: value.theme === "dark" || value.theme === "light" ? value.theme : "auto" };
 }
 export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const adapter = useMemo(() => new ComHostAdapter(), []);
+  const adapter = useMemo(() => createPaneHost(), []);
   const [preferences, setPreferences] = useState<Preferences>(() => {
     try { return normalize(JSON.parse(localStorage.getItem(KEY) ?? "{}")); } catch { return DEFAULT; }
   });

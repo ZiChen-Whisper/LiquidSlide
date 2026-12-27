@@ -6,7 +6,7 @@ if (-not $CompilerPath) {
   if (Test-Path -LiteralPath $localCompiler) { $CompilerPath = $localCompiler }
   else { $CompilerPath = (Get-Command ISCC.exe -ErrorAction Stop).Source }
 }
-$version = (Get-Content (Join-Path $repoRoot 'package.json') -Raw | ConvertFrom-Json).version
+$version = (Get-Content (Join-Path $repoRoot 'package.json') -Raw | ConvertFrom-Json).windowsVersion
 Push-Location $repoRoot
 try {
   & npm.cmd run build

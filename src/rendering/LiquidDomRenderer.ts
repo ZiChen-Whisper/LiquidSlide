@@ -59,6 +59,41 @@ export class WebGpuLiquidDomRenderer implements LiquidDomRenderer {
   private core: WebGpuGlassCore | null = null;
   private renderQueue: Promise<void> = Promise.resolve();
 
+  private backdrop?: { source: string; geometry: string; canvas: HTMLCanvasElement; texture: GPUTexture };
+  private output?: GPUTexture;
+  private contour?: { mask: string; geometry: string; field: Awaited<ReturnType<typeof createContourDistanceField>> };
+
+  private async prepareBackdrop(device: GPUDevice, request: RenderRequest, padding: number, scale: number) {
+    const { shape, slideImageBase64 } = request;
+    const geometry = [shape.left, shape.top, shape.width, shape.height, shape.slideWidth,
+      shape.slideHeight, shape.rotation, padding, scale].join(",");
+    if (this.backdrop?.source === slideImageBase64 && this.backdrop.geometry === geometry) return this.backdrop;
+
+    const slide = await imageFromBase64(slideImageBase64);
+    let canvas: HTMLCanvasElement;
+    try { canvas = buildLocalBackdrop(slide, slide.width, slide.height, shape, padding, scale); }
+    finally { slide.close(); }
+    const bitmap = await createImageBitmap(canvas);
+    try {
+      const size = [canvas.width, canvas.height] as const;
+      const texture = device.createTexture({ size, format: "rgba8unorm",
+        usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT });
+      try { device.queue.copyExternalImageToTexture({ source: bitmap }, { texture }, size); }
+      catch (error) { texture.destroy(); throw error; }
+      this.backdrop?.texture.destroy();
+      return this.backdrop = {source: slideImageBase64, geometry, canvas, texture};
+    } finally { bitmap.close(); }
+  }
+
+  private async prepareContour(device: GPUDevice, mask: string, width: number, height: number, scale: number, padding: number) {
+    const geometry = [width, height, scale, padding].join(",");
+    if (this.contour?.mask === mask && this.contour.geometry === geometry) return this.contour.field;
+    const field = await createContourDistanceField(device, mask, width, height, scale, padding);
+    this.contour?.field.texture.destroy();
+    this.contour = {mask, geometry, field};
+    return field;
+  }
+
   private async initialize(): Promise<void> {
     if (this.device && this.core) return;
     if (!navigator.gpu) throw new Error("当前 PowerPoint 面板未提供 WebGPU（navigator.gpu）。");
@@ -97,80 +132,62 @@ export class WebGpuLiquidDomRenderer implements LiquidDomRenderer {
     const pixelWidth = Math.max(1, Math.round(logicalWidth * scale));
     const pixelHeight = Math.max(1, Math.round(logicalHeight * scale));
 
-    const slideBitmap = await imageFromBase64(request.slideImageBase64);
-    const localBackdrop = buildLocalBackdrop(
-      slideBitmap,
-      slideBitmap.width,
-      slideBitmap.height,
-      shape,
-      padding,
-      scale
-    );
-    slideBitmap.close();
-    const backdropBitmap = await createImageBitmap(localBackdrop);
-    const backdropTexture = device.createTexture({
-      size: [pixelWidth, pixelHeight],
-      format: "rgba8unorm",
-      usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT
-    });
-    const outputTexture = device.createTexture({
-      size: [pixelWidth, pixelHeight],
-      format: "rgba8unorm",
-      usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING
-    });
-
-    let contour: Awaited<ReturnType<typeof createContourDistanceField>> | null = null;
-    try {
-      if (shape.shapeMode === "custom") {
-        if (!shape.maskBase64) throw new Error("没有读取到图形轮廓，请重新选择图形。");
-        contour = await createContourDistanceField(device, shape.maskBase64, shapeWidth, shapeHeight, scale, padding);
-      }
-      device.queue.copyExternalImageToTexture({ source: backdropBitmap }, { texture: backdropTexture }, [pixelWidth, pixelHeight]);
-      const scene = new Scene();
-      const container = createGlassContainer(settings);
-      container.add(new Glass({
-        x: padding,
-        y: padding,
-        width: shapeWidth,
-        height: shapeHeight,
-        cornerRadius: getCornerRadiusCssPixels(shape, settings.shapeMode),
-        cornerSmoothing: 0
-      }));
-      scene.add(container);
-      await validateGpuWork(device, "玻璃渲染失败", async () => {
-        core.render({
-          scene,
-          // Core target dimensions are physical pixels; dpr scales scene geometry.
-          width: pixelWidth,
-          height: pixelHeight,
-          dpr: scale,
-          outputTexture,
-          backdropTexture,
-          contour
-        });
-        await device.queue.onSubmittedWorkDone();
-      });
-      const rendered = await readTextureToCanvas(device, outputTexture, pixelWidth, pixelHeight);
-      const resultCanvas = cropCenter(rendered, pixelWidth, pixelHeight, padding, shapeWidth, shapeHeight, scale, localBackdrop);
-      return {
-        pngBase64: canvasPngBase64(resultCanvas),
-        width: resultCanvas.width,
-        height: resultCanvas.height,
-        diagnostics: {
-          adapter: adapterLabel(),
-          renderMilliseconds: Math.round((performance.now() - started) * 10) / 10,
-          paddingCssPixels: padding
-        }
-      };
-    } finally {
-      contour?.texture.destroy();
-      backdropBitmap.close();
-      backdropTexture.destroy();
-      outputTexture.destroy();
+    const {canvas: localBackdrop, texture: backdropTexture} = await this.prepareBackdrop(device, request, padding, scale);
+    if (!this.output || this.output.width !== pixelWidth || this.output.height !== pixelHeight) {
+      this.output?.destroy();
+      this.output = device.createTexture({ size: [pixelWidth, pixelHeight], format: "rgba8unorm",
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.TEXTURE_BINDING });
     }
+    const outputTexture = this.output;
+    let contour = null;
+    if (shape.shapeMode === "custom") {
+      if (!shape.maskBase64) throw new Error("没有读取到图形轮廓，请重新选择图形。");
+      contour = await this.prepareContour(device, shape.maskBase64, shapeWidth, shapeHeight, scale, padding);
+    }
+    const scene = new Scene();
+    const container = createGlassContainer(settings);
+    container.add(new Glass({
+      x: padding,
+      y: padding,
+      width: shapeWidth,
+      height: shapeHeight,
+      cornerRadius: getCornerRadiusCssPixels(shape, settings.shapeMode),
+      cornerSmoothing: 0
+    }));
+    scene.add(container);
+    await validateGpuWork(device, "玻璃渲染失败", () => {
+      core.render({
+        scene,
+        // Core target dimensions are physical pixels; dpr scales scene geometry.
+        width: pixelWidth,
+        height: pixelHeight,
+        dpr: scale,
+        outputTexture,
+        backdropTexture,
+        contour
+      });
+    });
+    const rendered = await readTextureToCanvas(device, outputTexture, pixelWidth, pixelHeight);
+    const resultCanvas = cropCenter(rendered, pixelWidth, pixelHeight, padding, shapeWidth, shapeHeight, scale, localBackdrop);
+    return {
+      pngBase64: canvasPngBase64(resultCanvas),
+      width: resultCanvas.width,
+      height: resultCanvas.height,
+      diagnostics: {
+        adapter: adapterLabel(),
+        renderMilliseconds: Math.round((performance.now() - started) * 10) / 10,
+        paddingCssPixels: padding
+      }
+    };
   }
 
   destroy(): void {
+    this.backdrop?.texture.destroy();
+    this.output?.destroy();
+    this.contour?.field.texture.destroy();
+    this.backdrop = undefined;
+    this.output = undefined;
+    this.contour = undefined;
     this.core?.destroy();
     this.device?.destroy();
     this.core = null;

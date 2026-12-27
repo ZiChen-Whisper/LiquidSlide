@@ -1,11 +1,10 @@
+import { decodeBase64 } from "../domain/base64";
 import { pointsToCssPixels } from "../domain/geometry";
 import type { SelectedShapeInfo } from "../domain/types";
 
 export async function imageFromBase64(base64: string): Promise<ImageBitmap> {
   const normalized = base64.includes(",") ? base64.slice(base64.indexOf(",") + 1) : base64;
-  const binary = atob(normalized);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  const bytes = decodeBase64(normalized);
   const type = base64.startsWith("data:image/svg+xml;") ? "image/svg+xml" : "image/png";
   const blob = new Blob([bytes], { type });
   if (type !== "image/svg+xml") return createImageBitmap(blob);

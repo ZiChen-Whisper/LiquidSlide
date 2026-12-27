@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256">
+  <title>LiquidSlide — folded L</title>
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#7183ff"/><stop offset=".43" stop-color="#484cf0"/><stop offset=".78" stop-color="#4932bb"/><stop offset="1" stop-color="#301d83"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".17" cy="0" r=".95">
+      <stop stop-color="#b6c9ff" stop-opacity=".55"/><stop offset=".82" stop-color="#6779ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="face" x1="0%" x2="67%" y1="0%" y2="100%">
+      <stop stop-color="white"/><stop offset=".53" stop-color="#f2f9ff"/><stop offset=".83" stop-color="#dce9ff"/><stop offset="1" stop-color="#b6c8ff"/>
+    </linearGradient>
+    <linearGradient id="return" x1="0%" x2="100%" y1="54%" y2="47%">
+      <stop stop-color="#939ef2"/><stop offset=".29" stop-color="#b2c8ff"/><stop offset=".72" stop-color="#dce8ff"/><stop offset="1" stop-color="#f4f7ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#field)"/>
+  <rect width="256" height="256" fill="url(#light)"/>
+  <!-- One continuous folded band. The forward cut is repeated on both tips. -->
+  <path d="M98 55 Q99 51 104 51 H151 L120 149 Q118 155 125 155 H201 L191 185 Q187 198 173 198 H87 Q64 198 69 178 Z" fill="#201671" opacity=".22" transform="translate(0 3.5)"/>
+  <path d="M98 55 Q99 51 104 51 H151 L120 149 Q118 155 125 155 H201 L191 185 Q187 198 173 198 H87 Q64 198 69 178 Z" fill="url(#face)"/>
+  <path d="M69 178 Q73 163 97 157 Q110 154 125 155 H201 L191 185 Q187 198 173 198 H87 Q64 198 69 178 Z" fill="url(#return)"/>
+  <path d="M70 175 Q76 159 104 155.7 Q114 154 125 155 H201" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.1"/>
+</svg>

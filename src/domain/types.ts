@@ -40,7 +40,11 @@ export interface SelectedShapeInfo {
   /** Native contour: SVG data URL; legacy PNG base64 is accepted by the renderer. */
   maskBase64?: string;
   presentationId?: string;
+  name?: string;
   zOrder?: number;
+  flipH?: boolean;
+  flipV?: boolean;
+  geometryXml?: string;
   shapeMode?: ShapeMode;
   id: string;
   slideId: string;

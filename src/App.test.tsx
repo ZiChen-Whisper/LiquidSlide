@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
+import { cloneSettings } from "./domain/settings";
 import type { SelectedShapeInfo } from "./domain/types";
 
 // This harness exercises App's selection lifecycle, independently of preference context.
@@ -124,6 +125,44 @@ describe("real preview refresh lifecycle", () => {
     (control.props.onChange as (value: number) => void)(30); await settle(); await tick(2000);
     expect(host.captureBackground).toHaveBeenCalledTimes(1);
     expect((preview(tree)!.props.settings as { blur: number }).blur).toBe(30);
+  });
+  it("keeps the pending material when slide preview first tracks a previously saved shape", async () => {
+    const savedSettings = { ...cloneSettings(), shapeMode: "circle" as const };
+    host.inspectSelection.mockImplementation(async () => ({ shape: { ...shape }, savedSettings: { ...savedSettings } }));
+    host.onSelectionChanged!(); await settle();
+    (preview(tree)!.props.onModeChange as (real: boolean) => void)(false); await settle();
+    const pearl = () => find(tree, item => typeof item.props.className === "string" && item.props.className.startsWith("preset white"))!;
+    (pearl().props.onClick as () => void)(); await settle();
+    (preview(tree)!.props.onModeChange as (real: boolean) => void)(true); await settle();
+    host.inspectSelection.mockImplementation(async () => ({ shape: { ...shape, left: 35, width: 115 }, savedSettings: { ...savedSettings } }));
+    host.onSelectionChanged!(); await settle(); await tick();
+    expect(preview(tree)!.props.source).toMatchObject({ shape: { left: 35, width: 115 } });
+    expect(preview(tree)!.props.settings).toMatchObject({ tint: { a: 0.6 } });
+    expect(pearl().props["aria-pressed"]).toBe(true);
+  });
+  it("reads an external material edit and restores saved settings after changing or clearing the selection", async () => {
+    let savedSettings = { ...cloneSettings(), blur: 8 };
+    let selected = { ...shape };
+    const read = async () => ({ shape: selected, savedSettings: { ...savedSettings } });
+    host.inspectSelection.mockImplementation(read);
+    host.onSelectionChanged!(); await settle();
+    const changeBlur = async () => {
+      const control = find(tree, item => (item.props.definition as { key?: string } | undefined)?.key === "blur")!;
+      (control.props.onChange as (value: number) => void)(37); await settle();
+    };
+    await changeBlur();
+    savedSettings = { ...savedSettings, blur: 14 };
+    host.onSelectionChanged!(); await settle();
+    expect(preview(tree)!.props.settings).toMatchObject({ blur: 14 });
+    await changeBlur();
+    selected = { ...selected, slideId: "next" };
+    host.onSelectionChanged!(); await settle();
+    expect(preview(tree)!.props.settings).toMatchObject({ blur: 14 });
+    await changeBlur();
+    host.inspectSelection.mockRejectedValueOnce(new Error("no selection"));
+    host.onSelectionChanged!(); await settle();
+    host.onSelectionChanged!(); await settle();
+    expect(preview(tree)!.props.settings).toMatchObject({ blur: 14 });
   });
   it("reuses the completed apply result without another background capture", async () => {
     await tick();

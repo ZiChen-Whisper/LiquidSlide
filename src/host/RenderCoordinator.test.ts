@@ -22,12 +22,14 @@ describe("render transactions", () => {
     expect(renderer.render).toHaveBeenCalledTimes(1);
     expect(host.applyFill).not.toHaveBeenCalled();
   });
-  it("preserves the COM selection's contour when rendering and applying a freeform", async () => {
-    const { coordinator, host, renderer } = setup();
-    const custom = { ...shape, shapeMode: "custom" as const, maskBase64: "data:image/svg+xml;base64,PHN2Zy8+" };
+  it("renders a Mac contour capture while validating the original selection at write time", async () => {
+    const { host, renderer } = setup();
+    const custom = { ...shape, shapeMode: "custom" as const, geometryXml: "<freeform/>" };
     host.inspectSelection.mockResolvedValue({ shape: custom, savedSettings: null });
+    const adapter = { ...host, captureBackground: async () => ({ slideImageBase64: "background", maskBase64: "mask" }) };
+    const coordinator = new RenderCoordinator(adapter, renderer);
     await coordinator.run(cloneSettings(), true, () => true);
-    expect(renderer.render).toHaveBeenCalledWith(expect.objectContaining({ shape: custom, slideImageBase64: "background" }));
+    expect(renderer.render).toHaveBeenCalledWith(expect.objectContaining({ shape: { ...custom, maskBase64: "mask" } }));
     expect(host.applyFill).toHaveBeenCalledWith(custom, "png", expect.objectContaining({ shapeMode: "custom" }));
   });
   it("writes only when the scene changes, but explicit apply always writes", async () => {
@@ -76,4 +78,18 @@ describe("render transactions", () => {
     await coordinator.run(cloneSettings(), true, () => true);
     expect(host.applyFill).toHaveBeenCalledTimes(2);
   });
+});
+
+it("uses one fresh capture and respects the Mac host's final geometry check", async () => {
+  const { host, renderer } = setup();
+  const captured = {shape, savedSettings:null, slideImageBase64:"new-background"};
+  const adapter = {...host, captureSelection:vi.fn(async () => captured), validatesFillGeometry:true};
+  const coordinator = new RenderCoordinator(adapter, renderer);
+  host.applyFill.mockResolvedValue(false);
+  expect(await coordinator.run(cloneSettings(),true,() => true,shape,true)).toBeNull();
+  expect(adapter.captureSelection).toHaveBeenCalledTimes(1);
+  expect(host.inspectSelection).not.toHaveBeenCalled();
+  expect(host.applyFill).toHaveBeenCalledOnce();
+  await expect(coordinator.run(cloneSettings(),true,()=>true,{...shape,id:"moved"},true,captured)).rejects.toThrow("选区已切换");
+  expect(host.applyFill).toHaveBeenCalledOnce();
 });

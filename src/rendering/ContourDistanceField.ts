@@ -1,7 +1,18 @@
 import { imageFromBase64 } from "./image";
 
 const FAR = 1e20;
-const yieldToPane = () => new Promise<void>(resolve => window.setTimeout(resolve, 0));
+// A posted task lets Office process input without waiting for a background WebView timer.
+function yieldToPane() {
+  return new Promise<void>(resolve => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => {
+      channel.port1.close();
+      channel.port2.close();
+      resolve();
+    };
+    channel.port2.postMessage(null);
+  });
+}
 
 /** Exact squared Euclidean distance transform of a 1D row/column. */
 function transformLine(input: Float32Array, output: Float32Array, count: number,
@@ -35,14 +46,21 @@ async function distanceTransform(field: Float32Array, width: number, height: num
   const length = Math.max(width, height);
   const input = new Float32Array(length), output = new Float32Array(length);
   const sites = new Int32Array(length), boundaries = new Float64Array(length + 1);
+  let sliceStart = performance.now();
   for (let y = 0; y < height; y++) {
-    if (y % 128 === 0) await yieldToPane();
+    if (y % 32 === 0 && performance.now() - sliceStart >= 12) {
+      await yieldToPane();
+      sliceStart = performance.now();
+    }
     input.set(field.subarray(y * width, (y + 1) * width));
     transformLine(input, output, width, sites, boundaries);
     field.set(output.subarray(0, width), y * width);
   }
   for (let x = 0; x < width; x++) {
-    if (x % 128 === 0) await yieldToPane();
+    if (x % 32 === 0 && performance.now() - sliceStart >= 12) {
+      await yieldToPane();
+      sliceStart = performance.now();
+    }
     for (let y = 0; y < height; y++) input[y] = field[y * width + x];
     transformLine(input, output, height, sites, boundaries);
     for (let y = 0; y < height; y++) field[y * width + x] = output[y];

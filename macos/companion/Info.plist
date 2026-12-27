@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>org.liquidslide.inspector</string>
+  <key>CFBundleName</key><string>LiquidSlide</string>
+  <key>CFBundleExecutable</key><string>LiquidSlide</string>
+  <key>CFBundleIconFile</key><string>Brand</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleShortVersionString</key><string>1.1.0</string>
+  <key>CFBundleVersion</key><string>195</string>
+  <key>LSMinimumSystemVersion</key><string>26.0</string>
+  <key>NSAppleEventsUsageDescription</key><string>将当前 PowerPoint 文稿与面板并排，并在关闭时还原文稿窗口。</string>
+  <key>CFBundleURLTypes</key><array><dict>
+    <key>CFBundleURLName</key><string>org.liquidslide.inspector.session</string>
+    <key>CFBundleURLSchemes</key><array><string>liquidslide</string></array>
+    <key>CFBundleTypeRole</key><string>Viewer</string>
+  </dict></array>
+</dict></plist>

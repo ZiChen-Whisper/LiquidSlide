@@ -46,7 +46,7 @@ export function ParameterControl({ definition, value, defaultValue, onChange }: 
       <div className="parameter-inputs">
         <input
           id={inputId}
-          style={{ background: `linear-gradient(to right, #7771c1 ${progress}%, #e9e8f1 ${progress}%)` }}
+          style={{ background: `linear-gradient(to right, var(--range-fill, #7771c1) ${progress}%, var(--range-empty, #e9e8f1) ${progress}%)` }}
           aria-label={t(`${definition.label}滑块`)}
           type="range"
           min={definition.min}

@@ -19,8 +19,25 @@ assets/preview-background.jpg
 /LiquidSlide.ComAddin.dll
 /Microsoft.Web.WebView2.*.dll
 /runtimes/
-/licenses/
+/licenses/*
+!/licenses/Lucide-LICENSE.txt
 /web/
 /unins*.exe
 /unins*.dat
 液态玻璃开源实现汇总报告.md
+
+dist-mac/
+!macos/LiquidSlide-Mac.pptx
+
+# Installation remnants and local deployment settings
+/INSTALL-NOTES.txt
+/背景图参考.png
+/website/.openai/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision

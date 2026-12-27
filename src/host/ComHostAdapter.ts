@@ -24,10 +24,20 @@ declare global {
   interface Window { chrome?: { webview?: WebViewBridge } }
 }
 
+export interface CapturedSelection {
+  savedPresetId?: string;
+  shape: SelectedShapeInfo;
+  savedSettings: LiquidGlassSettingsV1 | null;
+  slideImageBase64: string;
+  maskBase64?: string;
+}
+
 export interface HostAdapter {
-  inspectSelection(): Promise<{ shape: SelectedShapeInfo; savedSettings: LiquidGlassSettingsV1 | null }>;
-  captureBackground(shape: SelectedShapeInfo): Promise<string>;
-  applyFill(shape: SelectedShapeInfo, pngBase64: string, settings: LiquidGlassSettingsV1): Promise<boolean>;
+  captureSelection?(): Promise<CapturedSelection>;
+  readonly validatesFillGeometry?: boolean;
+  inspectSelection(): Promise<{ needsRefresh?: boolean; savedPresetId?: string; shape: SelectedShapeInfo; savedSettings: LiquidGlassSettingsV1 | null }>;
+  captureBackground(shape: SelectedShapeInfo): Promise<string | { slideImageBase64: string; maskBase64: string }>;
+  applyFill(shape: SelectedShapeInfo, pngBase64: string, settings: LiquidGlassSettingsV1, presetId?: string): Promise<boolean>;
 }
 
 // Several consumers share one WebView bridge; request ids must be unique across adapters.

@@ -1,9 +1,12 @@
+import type { NativeStudioProps } from "./mac/nativeStudioTypes";
+import { recognizeMaterial, sameMaterial } from "./mac/studioMaterial";
+import { readPresets } from "./domain/userPresets";
 import { UserPresets } from "./ui/UserPresets";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type SetStateAction } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type SetStateAction, type ComponentType } from "react";
 import { DEFAULT_SETTINGS, cloneSettings } from "./domain/settings";
 import { RenderCoordinator } from "./host/RenderCoordinator";
 import type { LiquidGlassSettingsV1, RuntimeCapabilities, SelectedShapeInfo } from "./domain/types";
-import { ComHostAdapter } from "./host/ComHostAdapter";
+import { createPaneHost } from "./host/paneHost";
 import { WebGpuLiquidDomRenderer } from "./rendering/LiquidDomRenderer";
 import { InfoTip, ParameterControl } from "./ui/ParameterControl";
 import { SelectControl } from "./ui/SelectControl";
@@ -15,7 +18,11 @@ import packageInfo from "../package.json";
 import { PreferencesPage, useI18n } from "./ui/Preferences";
 
 const COMMON_PARAMETERS = new Set(["blur", "thickness", "specularStrength", "brightness"]);
-const APP_VERSION = packageInfo.version;
+
+
+function savedMaterialKey(shape: SelectedShapeInfo, saved: LiquidGlassSettingsV1 | null, presetId?: string | null) {
+  return JSON.stringify([shape.presentationId, shape.slideId, shape.id, saved, presetId ?? null]);
+}
 
 function SettingsDetails({ title, defaultOpen = true, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -29,7 +36,7 @@ function SettingsDetails({ title, defaultOpen = true, children }: { title: strin
   </section>;
 }
 
-export default function App() {
+export default function App({ previewBackground, materialImages, NativeStudio }: { NativeStudio?: ComponentType<NativeStudioProps>; previewBackground?: string; materialImages?: Record<string, string> } = {}) {
   const { t } = useI18n();
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -40,7 +47,7 @@ export default function App() {
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; };
   }, [preferencesOpen, detailOpen]);
-  const adapter = useMemo(() => new ComHostAdapter(), []);
+  const adapter = useMemo(() => createPaneHost(), []);
   const renderer = useMemo(() => new WebGpuLiquidDomRenderer(), []);
   const coordinator = useMemo(() => new RenderCoordinator(adapter, renderer), [adapter, renderer]);
   const [settings, storeSettings] = useState<LiquidGlassSettingsV1>(() => cloneSettings());
@@ -55,13 +62,18 @@ export default function App() {
   const [sceneVersion, setSceneVersion] = useState(0);
   // COM 每次读取都会返回新对象；只有图形内容变化才需要重新导出背景。
   const selectionKey = JSON.stringify(selectedShape);
-  const unsupportedReal = settings.shapeMode === "custom" || selectedShape?.shapeMode === "custom";
+  const unsupportedReal = !NativeStudio && (settings.shapeMode === "custom" || selectedShape?.shapeMode === "custom");
+  const [baseline, setBaseline] = useState<LiquidGlassSettingsV1 | null>(null);
+  const [needsRefresh, setNeedsRefresh] = useState(false);
+  const [edited, setEdited] = useState(false);
   const revision = useRef(0);
   const selectionRefreshId = useRef(0);
   const capturedScene = useRef<string | null>(null);
+  const lastReadMaterial = useRef<string | null>(null);
   const setSettings = useCallback((value: SetStateAction<LiquidGlassSettingsV1>) => {
     revision.current++;
     storeSettings(value);
+    setEdited(true);
     setActivePresetId(null);
   }, []);
   const preserveSettings = useCallback((value: SetStateAction<LiquidGlassSettingsV1>) => {
@@ -71,10 +83,11 @@ export default function App() {
       return JSON.stringify(current) === JSON.stringify(next) ? current : next;
     });
   }, []);
-  const setPresetSettings = useCallback((value: LiquidGlassSettingsV1, presetId: string | null) => {
+  const setPresetSettings = useCallback((value: LiquidGlassSettingsV1, presetId: string | null, wasEdited?: boolean) => {
     revision.current++;
     storeSettings((current) => JSON.stringify(current) === JSON.stringify(value) ? current : value);
     setActivePresetId(presetId);
+    if (wasEdited !== undefined) setEdited(wasEdited);
   }, []);
   const actionBusy = useRef(false);
   const commandHandler = useRef<(preset: string, shape: SelectedShapeInfo, commandId?: string, settings?: LiquidGlassSettingsV1) => void>(() => {});
@@ -98,21 +111,35 @@ export default function App() {
       const selection = await adapter.inspectSelection();
       if (refreshId !== selectionRefreshId.current) return;
       setSelectedShape(selection.shape);
-      if (selection.savedSettings) {
+      setNeedsRefresh(Boolean(selection.needsRefresh));
+      // A new geometry fingerprint (including the first slide preview) can
+      // report the same saved material. Keep the user's uncommitted edits.
+      const key = savedMaterialKey(selection.shape, selection.savedSettings, selection.savedPresetId);
+      const materialChanged = key !== lastReadMaterial.current;
+      lastReadMaterial.current = key;
+      if (materialChanged) {
+        setBaseline(selection.savedSettings);
+        setEdited(false);
+      }
+      if (selection.savedSettings && materialChanged) {
         const nextSettings = { ...selection.savedSettings, shapeMode: selection.shape.shapeMode ?? selection.savedSettings.shapeMode };
         const matchingSystemPreset = MATERIAL_PRESETS.find((preset) => JSON.stringify(applyPreset(preset.id, nextSettings)) === JSON.stringify(nextSettings));
-        setPresetSettings(nextSettings, matchingSystemPreset?.id ?? null);
+        setPresetSettings(nextSettings, NativeStudio ? recognizeMaterial(nextSettings, selection.savedPresetId, readPresets()) : matchingSystemPreset?.id ?? null);
         setStatus("已读取图形，并恢复上次保存的 LiquidSlide 参数。");
       } else {
-        preserveSettings((current) => ({ ...current, shapeMode: selection.shape.shapeMode ?? current.shapeMode }));
-        setStatus(`已读取图形：${Math.round(selection.shape.width)} × ${Math.round(selection.shape.height)} pt`);
+        if (NativeStudio && materialChanged) setActivePresetId(null);
+        preserveSettings((current) => ({ ...(NativeStudio && materialChanged ? cloneSettings() : current), shapeMode: selection.shape.shapeMode ?? current.shapeMode }));
+        if (!NativeStudio || materialChanged) setStatus(`已读取图形：${Math.round(selection.shape.width)} × ${Math.round(selection.shape.height)} pt`);
       }
     } catch (reason) {
       if (refreshId !== selectionRefreshId.current) return;
+      lastReadMaterial.current = null;
+      setBaseline(null); setEdited(false);
+      if (NativeStudio) showSample();
       setSelectedShape(null);
       setStatus(reason instanceof Error ? reason.message : "读取选区失败。");
     }
-  }, [adapter, preserveSettings, setPresetSettings]);
+  }, [adapter, preserveSettings, setPresetSettings, NativeStudio, showSample]);
 
   useEffect(() => {
     const officeApiSupported = adapter.available;
@@ -155,6 +182,7 @@ export default function App() {
   }, [paneVisible, adapter]);
 
   useEffect(() => {
+    if ("trackGeometry" in adapter) adapter.trackGeometry = real && paneVisible && !busy;
     if (!real || busy || !paneVisible) return;
     if (unsupportedReal) {
       setSource(null);
@@ -173,15 +201,18 @@ export default function App() {
         if (!current()) return;
         const result = await coordinator.captureSource(current);
         if (result && current()) {
-          setSelectedShape(result.shape);
+          // Masks belong to the rendered frame, never to the selection fingerprint.
+          const currentShape = { ...result.shape };
+          delete currentShape.maskBase64;
+          setSelectedShape(currentShape);
           setSource(result);
-          capturedScene.current = JSON.stringify([JSON.stringify(result.shape), sceneVersion]);
+          capturedScene.current = JSON.stringify([JSON.stringify(currentShape), sceneVersion]);
           setStatus("真实预览 · 图形变化后刷新，点击应用效果写入填充");
         }
       } catch (reason) {
         if (current()) {
           setSource(null);
-          setSelectedShape(null);
+          if (NativeStudio) setReal(false); else setSelectedShape(null);
           setStatus(reason instanceof Error ? reason.message : "读取真实预览失败。");
         }
       }
@@ -189,11 +220,12 @@ export default function App() {
     // 连续选择/移动只读取最后一次稳定状态，避免重复导出。
     const timeout = window.setTimeout(() => void refresh(), 180);
     return () => { cancelled = true; window.clearTimeout(timeout); };
-  }, [real, sceneVersion, busy, paneVisible, coordinator, selectionKey, unsupportedReal]);
+  }, [real, sceneVersion, busy, paneVisible, coordinator, selectionKey, unsupportedReal, adapter, NativeStudio]);
 
-  const capture = async (preset?: string, target?: SelectedShapeInfo, commandId?: string, customSettings?: LiquidGlassSettingsV1) => {
+  const capture = async (preset?: string, target?: SelectedShapeInfo, commandId?: string, customSettings?: LiquidGlassSettingsV1, fromStudio = false) => {
     if (actionBusy.current) {
       if (preset) await adapter.commandFinished("正在处理上一次操作，请稍后重试。", commandId);
+      if (fromStudio) throw new Error("正在处理上一次操作，请稍后重试。");
       return;
     }
     revision.current++;
@@ -208,14 +240,18 @@ export default function App() {
       setStatus("正在生成并更新图形填充…");
       if (preset?.startsWith("user:") && !customSettings) throw new Error("未找到快捷预设，请重新打开面板。");
       const result = await coordinator.run(customSettings ? cloneSettings(customSettings) : preset ? applyPreset(preset, settings) : settings, true,
-        () => version === revision.current, target, true);
+        () => version === revision.current, target, true, undefined, preset?.replace(/^user:/, "") ?? (customSettings ? undefined : activePresetId ?? undefined));
       if (!result) throw new Error("图形已移动或选区已变化，请重新应用。");
+      lastReadMaterial.current = savedMaterialKey(result.shape, result.settings, NativeStudio ? preset?.replace(/^user:/, "") ?? (customSettings ? null : activePresetId) : null);
       setSelectedShape(result.shape);
+      setNeedsRefresh(false);
+      setBaseline(result.settings); setEdited(false);
       preserveSettings(result.settings);
       if (preset && MATERIAL_PRESETS.some((item) => item.id === preset)) setActivePresetId(preset);
       if (preset?.startsWith("user:")) setActivePresetId(preset.slice(5));
+      else if (!preset && customSettings) setActivePresetId(null);
       if (real) {
-        setSource(result);
+        setSource({ ...result, shape: result.previewShape });
         capturedScene.current = JSON.stringify([JSON.stringify(result.shape), sceneVersion]);
       }
       setStatus(`已更新 · ${result.rendered.width} × ${result.rendered.height} px`);
@@ -224,6 +260,7 @@ export default function App() {
       const error = reason instanceof Error ? reason.message : "操作失败，请重试。";
       setStatus(error);
       if (preset) await adapter.commandFinished(error, commandId);
+      if (fromStudio) throw new Error(error);
     } finally { adapter.commandId = undefined; setBusy(false); actionBusy.current = false; }
   };
   commandHandler.current = (preset, shape, commandId, settings) => { void capture(preset, shape, commandId, settings); };
@@ -243,21 +280,43 @@ export default function App() {
       setStatus(reason instanceof Error ? reason.message : "添加阴影失败。");
     } finally { setBusy(false); actionBusy.current = false; }
   };
+  const mac = typeof document !== "undefined" && document.documentElement.dataset.platform === "mac";
   const available = capabilities.officeApiSupported && capabilities.webGpuSupported;
+  if (NativeStudio) return <NativeStudio
+    settings={settings} activePresetId={activePresetId} selectedShape={selectedShape} status={status} busy={busy}
+    needsRefresh={needsRefresh} baseline={baseline} pending={Boolean(selectedShape && (baseline ? !sameMaterial(settings, baseline) : edited))} available={available} real={real} source={real ? source : null} unsupportedReal={unsupportedReal} active={paneVisible}
+    adapter={adapter} renderer={renderer} preferencesOpen={preferencesOpen} closePreferences={() => setPreferencesOpen(false)}
+    setSettings={setSettings} setPresetSettings={setPresetSettings} setStatus={setStatus} setMode={value => {
+      if (value) setReal(true); else showSample();
+    }} apply={item => item ? capture(item.id && !MATERIAL_PRESETS.some(row => row.id === item.id) ? "user:" + item.id : item.id, selectedShape ?? undefined, undefined, item.settings, true) : capture(undefined, selectedShape ?? undefined, undefined, undefined, true)} editShape={editShape} refresh={async () => {
+      await refreshSelection(); setSceneVersion(value => value + 1);
+    }} />;
   return (
     <main>
       <div inert={preferencesOpen || detailOpen} aria-hidden={preferencesOpen || detailOpen}>
-      <header>
-        <div>
-          <div className="brand"><img src="assets/brand.svg" alt="" /><h1>LiquidSlide</h1></div>
-          <p className={available ? "connection ok" : "connection error"} title={t(capabilities.message)}>{t(available ? `已连接 PowerPoint · ${APP_VERSION}` : capabilities.message)}</p>
+      <header className="inspector-header">
+        <div className="inspector-identity">
+          <div className="brand"><img src={mac ? "assets/mac-inspector/brand.webp" : "assets/brand.svg"} alt="" /><h1>LiquidSlide</h1></div>
+          <p className={available ? "connection ok" : "connection error"} title={t(capabilities.message)}>{t(available ? `已连接 PowerPoint · ${mac ? packageInfo.version : packageInfo.windowsVersion}` : capabilities.message)}</p>
         </div>
-        <div className="header-links"><button ref={preferencesButton} className="about-link" onClick={() => setPreferencesOpen(true)}>{t("偏好设置")}</button><button className="about-link" disabled={!adapter.available} onClick={() => void adapter.showAbout().catch((error: Error) => setStatus(error.message))}>{t("关于")}</button></div>
+        <div className="header-links">
+          {mac && adapter.openCompanion && <button type="button" className="about-link split-link" title={t("并排打开工作台")} aria-label={t("并排打开工作台")} disabled={busy} onClick={() => {
+            void adapter.openCompanion?.().then(opened => { if (!opened) setStatus("浮动工作台暂不可用，可继续使用内嵌面板。"); }).catch((error: Error) => setStatus(error.message));
+          }}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M15 5v14"/><path d="M17 8.5h2m-2 3h2" strokeLinecap="round"/></svg>
+          </button>}
+          <button ref={preferencesButton} className="about-link" title={t("偏好设置")} aria-label={t("偏好设置")} onClick={() => setPreferencesOpen(true)}>
+            {mac ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M4 6.5h8m5 0h3M4 17.5h3m5 0h8"/><circle cx="14.5" cy="6.5" r="2.5"/><circle cx="9.5" cy="17.5" r="2.5"/></svg> : t("偏好设置")}
+          </button>
+          <button className="about-link" title={t("关于")} aria-label={t("关于")} disabled={!adapter.available} onClick={() => void adapter.showAbout().catch((error: Error) => setStatus(error.message))}>
+            {mac ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".85" fill="currentColor" stroke="none"/></svg> : t("关于")}
+          </button>
+        </div>
       </header>
 
       <div className="preview-card">
-        <div className="card-heading"><h2>{t("材质预览")}</h2></div>
-        <Preview settings={settings} renderer={renderer} source={real ? source : null} real={real}
+        {!mac && <div className="card-heading"><h2>{t("材质预览")}</h2></div>}
+        <Preview heading={mac ? t("材质预览") : undefined} settings={settings} renderer={renderer} source={real ? source : null} real={real} sampleBackground={previewBackground}
           active={paneVisible && !preferencesOpen && !detailOpen}
           disabled={busy} available={available && Boolean(selectedShape)} onModeChange={(value) => {
             if (value && (settings.shapeMode === "custom" || selectedShape?.shapeMode === "custom"))
@@ -271,13 +330,13 @@ export default function App() {
 
       <fieldset disabled={busy} className="material-settings">
       <section className="presets-section">
-        <div className="card-heading"><h2>{t("材质")}</h2><span>{t("选择一种质感")}</span></div>
+        <div className="card-heading"><h2>{t("材质")}</h2>{!mac && <span>{t("选择一种质感")}</span>}</div>
         <div className="preset-grid">
           {MATERIAL_PRESETS.map((preset) => {
             const active = activePresetId === preset.id;
             return <button key={preset.id} className={`preset ${preset.id} ${active ? "active" : ""}`} aria-pressed={active} title={t(`${preset.name} · ${preset.description}`)}
               onClick={() => setPresetSettings(applyPreset(preset.id, settings), preset.id)}>
-              <img className="material-icon" src={`assets/${preset.image}.png`} alt="" />
+              <span className="material-sample"><img className="material-icon" src={mac ? `assets/mac-inspector/${preset.id}.webp` : materialImages?.[preset.id] ?? `assets/${preset.image}.png`} alt="" />{mac && active && <svg className="material-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.6 8 2.1 2.2 4.8-4.9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}</span>
               <span><strong>{t(preset.name)}</strong><small>{t(preset.description)}</small></span>
             </button>;
           })}
@@ -299,7 +358,7 @@ export default function App() {
           <div className="parameter-inputs">
             <input type="range" min="0" max="1" step="0.01" value={settings.tint.a}
               aria-label={t("染色强度滑块")}
-              style={{ background: `linear-gradient(to right, #7771c1 ${settings.tint.a * 100}%, #e9e8f1 ${settings.tint.a * 100}%)` }}
+              style={{ background: `linear-gradient(to right, var(--range-fill, #7771c1) ${settings.tint.a * 100}%, var(--range-empty, #e9e8f1) ${settings.tint.a * 100}%)` }}
               onChange={(event) => setSettings({ ...settings, tint: { ...settings.tint, a: Math.min(1, Math.max(0, Number(event.target.value))) } })} />
             <input className="number" type="number" min="0" max="1" step="0.01" value={settings.tint.a} aria-label={t("染色强度数值")}
               onChange={(event) => setSettings({ ...settings, tint: { ...settings.tint, a: Math.min(1, Math.max(0, Number(event.target.value))) } })} />
@@ -356,16 +415,16 @@ export default function App() {
       </div>
       </div>
       </fieldset>
-      <footer>
+      <footer className="inspector-footer">
         <p className="status" role="status">{t(status)}</p>
-        <div className="footer-actions">
-        <button className="secondary shadow-action" type="button" title={t("立即添加 PowerPoint 原生柔和阴影，让玻璃浮在背景上")} aria-label={t("添加图形阴影")} disabled={busy || !available || !selectedShape} onClick={() => void editShape(false)}>
+        <div className={adapter.supportsShadow === false ? "footer-actions without-shadow" : "footer-actions"}>
+      {adapter.supportsShadow !== false && <button className="secondary shadow-action" type="button" title={t("立即添加 PowerPoint 原生柔和阴影，让玻璃浮在背景上")} aria-label={t("添加图形阴影")} disabled={busy || !available || !selectedShape} onClick={() => void editShape(false)}>
           <svg viewBox="0 0 28 28" width="26" height="26" fill="none" aria-hidden="true">
             <rect x="7" y="10" width="17" height="13" rx="4" fill="currentColor" opacity=".08" />
             <rect x="6" y="9" width="17" height="13" rx="4" fill="currentColor" opacity=".14" />
             <rect x="4" y="5" width="17" height="13" rx="4" fill="#f0f1ff" stroke="currentColor" strokeWidth="1.4" />
           </svg><span>{t("添加阴影")}</span>
-        </button>
+        </button>}
         <button className="secondary shadow-action" type="button" title={t("立即去除 PPT 原有外框线，保留玻璃自身高光")} aria-label={t("去除图形描边")} disabled={busy || !available || !selectedShape} onClick={() => void editShape(true)}>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="4" strokeDasharray="3 2" /><path d="m3 21 18-18" /></svg>
           <span>{t("去除框线")}</span>

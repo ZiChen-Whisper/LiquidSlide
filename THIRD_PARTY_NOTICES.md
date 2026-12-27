@@ -1,6 +1,6 @@
 # Third-party notices
 
-LiquidSlide original integration/UI code is MIT licensed (see LICENSE). External dependencies retain their own copyright and terms.
+LiquidSlide’s original integration and user interface for Mac and Windows are licensed under the MIT License (see LICENSE). External dependencies retain their own copyright and terms.
 
 ## Liquid DOM
 
@@ -20,6 +20,14 @@ The full texts below are included under the installed `licenses` directory and i
 - Microsoft Edge WebView2 SDK 1.0.4191.47 — Microsoft; WebView2-LICENSE.txt and WebView2-NOTICE.txt. The Evergreen Runtime is installed separately under Microsoft's terms.
 
 PowerPoint and Office are not distributed with LiquidSlide. The installer is built with Inno Setup by Jordan Russell and Martijn Laan.
+
+## Mac add-in
+
+The Mac add-in uses fflate 0.8.2 by Arjun Barrett under the MIT license to read PowerPoint slide geometry. Its license is bundled with the Mac package. Office.js loads from the Microsoft CDN.
+
+PowerPoint preset contours use @pptx-studio/geometry 0.1.2 by Dewiride Technologies, including DrawingML geometry definitions from Apache POI. The Mac package includes its Apache-2.0 license and NOTICE in the licenses directory.
+
+The Mac ribbon and SwiftUI studio use [Lucide icons](https://github.com/lucide-icons/lucide/tree/a0a9aa6f81ba6d9edce3d93eef9ca1326d24b3a0/icons), including an adaptation of square-dashed for Remove Outline. The Mac package includes the upstream ISC and MIT notices in licenses/Lucide-LICENSE.txt.
 
 ## Preview artwork
 

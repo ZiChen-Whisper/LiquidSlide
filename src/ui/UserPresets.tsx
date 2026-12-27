@@ -5,7 +5,7 @@ import { cloneSettings } from "../domain/settings";
 import { movePreset, PRESET_ORDER_KEY, PRESET_PREFIX, readPresets, type UserPreset } from "../domain/userPresets";
 import type { LiquidGlassSettingsV1, SelectedShapeInfo } from "../domain/types";
 import type { LiquidDomRenderer } from "../rendering/LiquidDomRenderer";
-import type { ComHostAdapter } from "../host/ComHostAdapter";
+import type { PaneHost } from "../host/paneHost";
 import { loadSample } from "./Preview";
 import { PresetDetails } from "./PresetDetails";
 import { useI18n } from "./Preferences";
@@ -37,7 +37,7 @@ function UserPresetPreview({ settings, renderer }: { settings: LiquidGlassSettin
 }
 
 export function UserPresets({ settings, renderer, adapter, activePresetId, onApply, onStatus, onDetailChange }: {
-  settings: LiquidGlassSettingsV1; renderer: LiquidDomRenderer; adapter: ComHostAdapter;
+  settings: LiquidGlassSettingsV1; renderer: LiquidDomRenderer; adapter: PaneHost;
   activePresetId: string | null; onApply: (settings: LiquidGlassSettingsV1, presetId: string | null) => void;
   onStatus: (message: string) => void; onDetailChange: (open: boolean) => void;
 }) {
@@ -118,7 +118,7 @@ export function UserPresets({ settings, renderer, adapter, activePresetId, onApp
         <button type="button" disabled={busy} className="user-preset-edit" aria-label={`${t("预设详情")} · ${item.name}`} title={t("预设详情")} onClick={event => { detailButton.current = event.currentTarget; setDetail(item); onDetailChange(true); }}>↗</button>
       </article>)}</div>
     </>}
-    {detail && createPortal(<PresetDetails item={detail} renderer={renderer} onClose={closeDetail} onSave={async item => {
+    {detail && createPortal(<PresetDetails liveRibbonPins={adapter.liveRibbonPins} supportsRibbonPins={adapter.supportsRibbonPins !== false} item={detail} renderer={renderer} onClose={closeDetail} onSave={async item => {
       const current = readPresets().find(value => value.id === detail.id);
       if (JSON.stringify(current) !== JSON.stringify(detail)) throw new Error("预设已在其他窗口更改，请返回列表后重新打开。 ");
       await commit(PRESET_PREFIX + item.id, JSON.stringify(item));

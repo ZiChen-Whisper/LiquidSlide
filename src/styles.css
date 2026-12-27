@@ -1027,6 +1027,8 @@ input[type=color]::-moz-color-swatch {
 .select-option:focus,
 .select-option:focus-visible { outline:0; box-shadow:none; }
 
+.footer-actions.without-shadow { grid-template-columns:auto minmax(0,1fr); }
+.footer-actions.without-shadow .shadow-action { width:42px; }
 .apply-button { display:flex; align-items:center; justify-content:center; gap:7px; }
 .loading-spinner {
   display:inline-block;

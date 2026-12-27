@@ -1,30 +1,43 @@
-# Windows releases
+# Building LiquidSlide
 
-The [1.1.0 release](https://github.com/ZiChen-Whisper/LiquidSlide/releases/tag/v1.1.0) restores the original Windows installer with the [COM activation fix](com-activation-0x80070002.md). The public source tree was cleaned up after the installer was built. Verify the download against the published `SHA256SUMS.txt`. A fresh build may produce a different checksum.
+Only the Mac version is maintained. The [Windows 1.1.0 release](https://github.com/ZiChen-Whisper/LiquidSlide/releases/tag/v1.1.0) and its tag remain available for existing installations.
 
-Liquid DOM root/core MIT license texts are archived in `installer/licenses`; see THIRD_PARTY_NOTICES.md for the upstream commit.
+## Mac
 
-## Build
+Start with the default branch. Use macOS 26 or later, a Swift toolchain with the macOS 26 SDK or newer, and Node.js 22.12 or later.
 
-Run `npm ci`, `npm run typecheck`, `npm run lint`, and `npm test`.
-Then run:
+```sh
+npm ci
+npm run typecheck
+npm run lint
+npm test
+npm run package:mac
+(cd release-output && shasum -a 256 -c LiquidSlide-Mac-1.1.0.zip.sha256)
+```
+
+The packaging script builds the web assets and a universal SwiftUI studio for Apple silicon and Intel. It validates the preview background, binds the example presentation to the installed manifest and writes the ZIP and checksum to `release-output/`. See [the Mac guide](MAC.md#installation-and-use-in-english) for installation and permissions.
+
+A local build uses ad hoc signing. For a notarized distribution, set `LIQUIDSLIDE_SIGN_IDENTITY` to a Developer ID Application identity and `LIQUIDSLIDE_NOTARY_PROFILE` to a configured notarytool keychain profile before packaging. Keep signing files and credentials outside the repository. Leave the Windows release and tag intact when publishing a Mac build.
+
+### Rebuild the PowerPoint ribbon after editing VBA
+
+The package uses the checked-in `macos/native/LiquidSlideNative.ppam`. To update it, import `LiquidSlideNative.bas` and `RibbonCommands.bas` from `macos/native/` into a blank PowerPoint macro-enabled presentation and save it as a local `.pptm`. From the repository root, run the following with Python 3.9 or later.
+
+```sh
+python3 macos/build-native.py /path/to/blank-with-modules.pptm
+npm run package:mac
+```
+
+Review document authors and embedded machine-specific paths before sharing Office files. Check the ribbon, window selection, preview and application on a disposable copy of a presentation.
+
+## Windows archive
+
+Use the [v1.1.0 source tree](https://github.com/ZiChen-Whisper/LiquidSlide/tree/v1.1.0) for the Windows build and its [original setup instructions](https://github.com/ZiChen-Whisper/LiquidSlide/blob/v1.1.0/README.en.md). The installer includes the [COM activation fix](com-activation-0x80070002.md) for paths containing spaces. The archived source was cleaned up after the installer was built, so a new build may have a different checksum.
+
+For local builds on Windows, install the .NET Framework 4.8 targeting pack, .NET SDK, Office .NET support, Node.js and Inno Setup. Run `npm ci` first, then run the installer script from PowerShell.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-installer.ps1
 ```
 
-An optional `-CompilerPath` selects ISCC.exe. By default the script uses `.codex-build/inno/ISCC.exe` or ISCC.exe from PATH. It rebuilds the production web bundle and x64 Release COM assembly. `package.json` supplies the About page, assembly and installer version. Build prerequisites remain documented in README.
-
-For version 1.1.0 the script produces `release-output/LiquidSlide-1.1.0-windows-x64-setup.exe` and `release-output/SHA256SUMS.txt`. Upload only these release assets. Installed DLLs, uninstaller files and runtime directories at the repository root are local installation artifacts.
-
-## Installation
-
-Requires Windows x64, 64-bit desktop PowerPoint, .NET Framework 4.8 and Microsoft Edge WebView2 Evergreen Runtime with WebGPU support. Save presentations and close PowerPoint before installing/upgrading/removing. The installer registers COM classes and the add-in under HKCU and defaults to `%LOCALAPPDATA%\Programs\LiquidSlide`. Node.js and the .NET SDK are not required on end-user machines.
-
-Use the LiquidSlide ribbon tab to open the panel or About. Both About entry points display the same page, and GitHub links open in the default browser.
-
-## Validation scope
-
-The maintainer confirmed existing plugin functionality. Previous local installer lifecycle checks covered installation, x64 COM registration, uninstall and reinstall. The public package is unsigned, does not install prerequisites automatically and is not verified across clean machines, all Office versions, graphics drivers or DPI settings. Keep this scope visible in release notes.
-
-Preserve all third-party license files when packaging. For new builds, tag the source commit used to produce the installer. Publish the installer and SHA-256 checksum using GitHub Releases.
+An optional `-CompilerPath` selects ISCC.exe. Current development uses `windowsVersion` in `package.json` to keep the Windows version independent of Mac releases. Windows 1.1.0 requires 64-bit desktop PowerPoint on Windows x64, .NET Framework 4.8, WebView2 Evergreen and WebGPU support. Its unsigned installer registers the add-in for the current user. Save presentations and close PowerPoint before installation or removal.
